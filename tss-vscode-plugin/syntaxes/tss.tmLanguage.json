@@ -1,0 +1,116 @@
+{
+  "scopeName": "source.tss",
+  "patterns": [
+    { "include": "#keywords" },
+    { "include": "#selectors" },
+    { "include": "#script-block" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#embedded-js" },
+    { "include": "#content" },
+    { "include": "#identifiers" }
+  ],
+
+  "repository": {
+    "keywords": {
+      "patterns": [
+        {
+          "match": "@component\\b",
+          "name": "keyword.control.component.tss"
+        },
+        {
+          "match": "@if\\b",
+          "name": "keyword.control.conditional.tss"
+        },
+        {
+          "match": "\\bscript\\b",
+          "name": "keyword.control.script.tss"
+        },
+        {
+          "match": "\\bcontent\\b",
+          "name": "keyword.control.content.tss"
+        }
+      ]
+    },
+
+    "selectors": {
+      "patterns": [
+        {
+          "match": "\\b[a-zA-Z][a-zA-Z0-9_-]*",
+          "name": "entity.name.tag.tss"
+        },
+        {
+          "match": "\\.[a-zA-Z_][a-zA-Z0-9_-]*",
+          "name": "entity.other.attribute-name.class.tss"
+        },
+        {
+          "match": "#[a-zA-Z_][a-zA-Z0-9_-]*",
+          "name": "entity.other.attribute-name.id.tss"
+        }
+      ]
+    },
+
+    "script-block": {
+      "begin": "script\\s*\\{",
+      "beginCaptures": {
+        "0": { "name": "keyword.control.script.tss" }
+      },
+      "end": "\\}",
+      "name": "meta.embedded.block.js",
+      "patterns": [
+        {
+          "match": ".",
+          "name": "source.js"
+        }
+      ]
+    },
+
+    "strings": {
+      "patterns": [
+        {
+          "match": "\"([^\"\\\\]|\\\\.)*\"",
+          "name": "string.quoted.double.tss"
+        }
+      ]
+    },
+
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b[0-9]+\\b",
+          "name": "constant.numeric.tss"
+        }
+      ]
+    },
+
+    "embedded-js": {
+      "begin": "\\{",
+      "end": "\\}",
+      "name": "meta.embedded.js.tss",
+      "patterns": [
+        {
+          "match": ".",
+          "name": "source.js"
+        }
+      ]
+    },
+
+    "content": {
+      "patterns": [
+        {
+          "match": "\\bcontent\\s*:",
+          "name": "keyword.operator.assignment.tss"
+        }
+      ]
+    },
+
+    "identifiers": {
+      "patterns": [
+        {
+          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
+          "name": "variable.other.tss"
+        }
+      ]
+    }
+  }
+}

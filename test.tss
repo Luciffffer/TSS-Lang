@@ -1,0 +1,30 @@
+@component Root {
+    script {
+        let name = "bob";
+        function shout(x) { return x.toUpperCase() }
+    }
+
+    div#main-div.section {
+        @if (name == "bob") {
+            p.special {
+                content: "Hi bob!";
+            }
+        }
+
+        h1.title.pink-title {
+            content: "hello " name "!";
+        }
+
+        ChildComponent {
+            message: { shout("nested!") };
+        }
+    }
+}
+
+@component ChildComponent {
+    div.child-container {
+        p {
+            content: "Child says: " message;
+        }
+    }
+}

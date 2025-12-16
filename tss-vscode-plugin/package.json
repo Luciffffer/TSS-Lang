@@ -1,0 +1,28 @@
+{
+  "name": "tss-lang",
+  "displayName": "TSS Language Support",
+  "description": "Syntax highlighting for the CSS-like component DSL.",
+  "version": "1.0.0",
+  "author": "Tim Noelmans",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "tss",
+        "aliases": ["TSS", "tss"],
+        "extensions": [".tss"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tss",
+        "scopeName": "source.tss",
+        "path": "./syntaxes/tss.tmLanguage.json"
+      }
+    ]
+  }
+}

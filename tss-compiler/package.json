@@ -1,0 +1,21 @@
+{
+    "name": "tss-compiler",
+    "version": "1.0.0",
+    "private": true,
+    "author": "Tim Noelmans",
+    "license": "MIT",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "type": "module",
+    "devDependencies": {
+        "typescript": "^5.9.3",
+        "vitest": "^4.0.8"
+    },
+    "scripts": {
+        "build": "tsc",
+        "test": "vitest --run"
+    },
+    "dependencies": {
+        "antlr4": "^4.13.2"
+    }
+}
