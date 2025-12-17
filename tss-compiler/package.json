@@ -13,6 +13,7 @@
     },
     "scripts": {
         "build": "tsc",
+        "antlr": "java -jar src/lib/antlr-4.13.2-complete.jar -Dlanguage=TypeScript -visitor src/antlr/TSS.g4 -o src/ts/generated",
         "test": "vitest --run"
     },
     "dependencies": {
