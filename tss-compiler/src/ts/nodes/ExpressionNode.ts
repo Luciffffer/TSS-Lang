@@ -2,12 +2,20 @@ import { ASTNode } from "./ASTNode";
 import { LiteralNode } from "./LiteralNode";
 
 export type ExpressionNode = 
+    | AssignmentExpressionNode
     | BinaryExpressionNode
     | UnaryExpressionNode
     | CallExpressionNode
     | MemberExpressionNode
     | IdentifierNode
     | LiteralNode;
+
+export interface AssignmentExpressionNode extends ASTNode {
+    type: 'AssignmentExpression';
+    operator: '=' | '+=' | '-=' | '*=' | '/=';
+    left: ExpressionNode;
+    right: ExpressionNode;
+}
 
 export interface BinaryExpressionNode extends ASTNode {
     type: 'BinaryExpression';

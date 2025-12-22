@@ -1,7 +1,12 @@
 @component Root {
     script {
-        let name = "bob";
+        var name = "bob";
         function shout(x) { return x.toUpperCase() }
+        
+        state counter = 0;
+        function incrementCounter() {
+            counter = counter + 1;
+        }
     }
 
     div#main-div.section {
@@ -15,16 +20,33 @@
             content: "hello " name "!";
         }
 
+        p {
+            content: "Counter: " counter;
+        }
+
         ChildComponent {
             message: { shout("nested!") };
+            incrementCounter: { incrementCounter() }
         }
     }
 }
 
 @component ChildComponent {
+    script {
+        if (!message) {
+            var message = "No message provided";
+        }
+        
+        var coolMessage = message + "!!!";
+    }
+
     div.child-container {
         p {
-            content: "Child says: " message;
+            content: "Child says: " coolMessage;
+        }
+        button {
+            onClick: { incrementCounter() };
+            content: "Clicked " counter " times";
         }
     }
 }

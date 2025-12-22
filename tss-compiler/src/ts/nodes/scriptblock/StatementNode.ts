@@ -10,7 +10,7 @@ export type StatementNode =
 
 export interface VariableDeclarationNode extends ASTNode {
     type: 'VariableDeclaration';
-    kind: 'var' | 'const';
+    kind: 'var' | 'const' | 'state';
     identifier: string;
     initializer?: ExpressionNode;
 }

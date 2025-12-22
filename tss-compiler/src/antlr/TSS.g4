@@ -34,7 +34,7 @@ statement
     ;
 
 variableDeclaration
-    : ('var' | 'const') ID ('=' expression)? ';'
+    : ('var' | 'const' | 'state') ID ('=' expression)? ';'
     ;
 
 functionDeclaration
@@ -192,9 +192,9 @@ stringLiteral
 COMPONENT   : '@component';
 IF          : '@if';
 SCRIPT      : 'script';
-CONTENT     : 'content';
 CONST       : 'const';
 LET         : 'var';
+STATE       : 'state';
 FUNCTION    : 'function';
 RETURN      : 'return';
 NULL        : 'null';

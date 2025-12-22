@@ -54,9 +54,9 @@ export default class TSSParser extends Parser {
 	public static readonly COMPONENT = 33;
 	public static readonly IF = 34;
 	public static readonly SCRIPT = 35;
-	public static readonly CONTENT = 36;
-	public static readonly CONST = 37;
-	public static readonly LET = 38;
+	public static readonly CONST = 36;
+	public static readonly LET = 37;
+	public static readonly STATE = 38;
 	public static readonly FUNCTION = 39;
 	public static readonly RETURN = 40;
 	public static readonly NULL = 41;
@@ -127,9 +127,8 @@ export default class TSSParser extends Parser {
                                                             "'/'", "'%'", 
                                                             "'!'", "'@component'", 
                                                             "'@if'", "'script'", 
-                                                            "'content'", 
                                                             "'const'", "'var'", 
-                                                            "'function'", 
+                                                            "'state'", "'function'", 
                                                             "'return'", 
                                                             "'null'" ];
 	public static readonly symbolicNames: (string | null)[] = [ null, null, 
@@ -150,9 +149,8 @@ export default class TSSParser extends Parser {
                                                              null, null, 
                                                              null, "COMPONENT", 
                                                              "IF", "SCRIPT", 
-                                                             "CONTENT", 
                                                              "CONST", "LET", 
-                                                             "FUNCTION", 
+                                                             "STATE", "FUNCTION", 
                                                              "RETURN", "NULL", 
                                                              "BOOLEAN", 
                                                              "NUMBER", "STRING", 
@@ -409,7 +407,7 @@ export default class TSSParser extends Parser {
 			this.state = 136;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & 402654464) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & 16353) !== 0)) {
+			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & 402654464) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & 16369) !== 0)) {
 				{
 				{
 				this.state = 133;
@@ -446,6 +444,7 @@ export default class TSSParser extends Parser {
 			this.state = 146;
 			this._errHandler.sync(this);
 			switch (this._input.LA(1)) {
+			case 36:
 			case 37:
 			case 38:
 				this.enterOuterAlt(localctx, 1);
@@ -518,7 +517,7 @@ export default class TSSParser extends Parser {
 			{
 			this.state = 148;
 			_la = this._input.LA(1);
-			if(!(_la===37 || _la===38)) {
+			if(!(((((_la - 36)) & ~0x1F) === 0 && ((1 << (_la - 36)) & 7) !== 0))) {
 			this._errHandler.recoverInline(this);
 			}
 			else {
@@ -656,7 +655,7 @@ export default class TSSParser extends Parser {
 			this.state = 177;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & 402654464) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & 16353) !== 0)) {
+			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & 402654464) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & 16369) !== 0)) {
 				{
 				{
 				this.state = 174;
@@ -1987,7 +1986,7 @@ export default class TSSParser extends Parser {
 	37,354,8,37,10,37,12,37,357,9,37,1,38,1,38,1,38,1,38,1,38,1,38,3,38,365,
 	8,38,1,39,1,39,1,39,1,39,3,39,371,8,39,1,40,1,40,1,40,0,0,41,0,2,4,6,8,
 	10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,
-	58,60,62,64,66,68,70,72,74,76,78,80,0,7,1,0,37,38,2,0,7,7,15,18,1,0,21,
+	58,60,62,64,66,68,70,72,74,76,78,80,0,7,1,0,36,38,2,0,7,7,15,18,1,0,21,
 	22,1,0,23,26,1,0,27,28,1,0,29,31,2,0,27,28,32,32,378,0,85,1,0,0,0,2,107,
 	1,0,0,0,4,109,1,0,0,0,6,117,1,0,0,0,8,131,1,0,0,0,10,146,1,0,0,0,12,148,
 	1,0,0,0,14,156,1,0,0,0,16,165,1,0,0,0,18,173,1,0,0,0,20,182,1,0,0,0,22,
@@ -2344,6 +2343,9 @@ export class VariableDeclarationContext extends ParserRuleContext {
 	}
 	public CONST(): TerminalNode {
 		return this.getToken(TSSParser.CONST, 0);
+	}
+	public STATE(): TerminalNode {
+		return this.getToken(TSSParser.STATE, 0);
 	}
 	public expression(): ExpressionContext {
 		return this.getTypedRuleContext(ExpressionContext, 0) as ExpressionContext;
