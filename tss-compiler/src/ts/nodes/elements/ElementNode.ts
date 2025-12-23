@@ -1,7 +1,7 @@
-import { ASTNode } from "../ASTNode";
-import { ExpressionNode } from "../ExpressionNode";
-import { PropertyNode } from "./PropertyNode";
-import { SelectorNode } from "./SelectorNode";
+import { ASTNode } from "../ASTNode.js";
+import { ExpressionNode } from "../ExpressionNode.js";
+import { PropertyNode } from "./PropertyNode.js";
+import { SelectorNode } from "./SelectorNode.js";
 
 export type ElementNode = RegularElementNode | ConditionalElementNode;
 

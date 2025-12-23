@@ -1,4 +1,4 @@
-import { State } from "./State";
+import { State } from "./State.js";
 
 export interface ComponentProps {
     [key: string]: any;
@@ -14,7 +14,6 @@ export abstract class TSSComponent {
 
     constructor(props: ComponentProps = {}) {
         this.props = props;
-        this.initializeComponent();
     }
 
     /**
@@ -32,14 +31,21 @@ export abstract class TSSComponent {
     /**
      * Mount the component to a container element
      */
-    mount(containerElement: HTMLElement): void {
+    mount(containerElement: HTMLElement): HTMLElement {
         if (this.isDestroyed) {
             throw new Error("Cannot mount a destroyed component.");
         }
 
-        this.container = containerElement;
+        if (!this.container) this.initializeComponent();
+
         const content = this.render();
-        this.container.appendChild(content);
+
+        if (containerElement) {
+            this.container = containerElement;
+            this.container.appendChild(content);
+        }
+
+        return content;
     }
 
     /**

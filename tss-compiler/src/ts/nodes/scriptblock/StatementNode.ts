@@ -1,5 +1,5 @@
-import { ASTNode } from "../ASTNode";
-import { ExpressionNode } from "../ExpressionNode";
+import { ASTNode } from "../ASTNode.js";
+import { ExpressionNode } from "../ExpressionNode.js";
 
 export type StatementNode =
     | VariableDeclarationNode

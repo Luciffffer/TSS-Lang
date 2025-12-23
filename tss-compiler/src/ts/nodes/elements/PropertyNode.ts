@@ -1,6 +1,6 @@
-import { ASTNode } from "../ASTNode";
-import { ExpressionNode, IdentifierNode } from "../ExpressionNode";
-import { StringLiteralNode } from "../LiteralNode";
+import { ASTNode } from "../ASTNode.js";
+import { ExpressionNode, IdentifierNode } from "../ExpressionNode.js";
+import { StringLiteralNode } from "../LiteralNode.js";
 
 export interface PropertyNode extends ASTNode {
     type: 'Property';

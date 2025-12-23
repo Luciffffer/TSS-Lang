@@ -1,6 +1,6 @@
-import { ASTNode } from "../ASTNode";
-import { ElementNode } from "../elements/ElementNode";
-import { ScriptBlockNode } from "../scriptblock/ScriptBlockNode";
+import { ASTNode } from "../ASTNode.js";
+import { ElementNode } from "../elements/ElementNode.js";
+import { ScriptBlockNode } from "../scriptblock/ScriptBlockNode.js";
 
 export interface ComponentNode extends ASTNode {
     type: 'Component';

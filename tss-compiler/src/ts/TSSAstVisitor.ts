@@ -1,16 +1,16 @@
-import { AdditiveExpressionContext, AssignmentExpressionContext, ComponentContext, ConditionalElementContext, ContentExpressionContext, ElementContext, EqualityExpressionContext, ExpressionContext, ExpressionStatementContext, FunctionDeclarationContext, IfStatementContext, ImportStatementContext, JsExpressionContext, LiteralContext, LogicalAndExpressionContext, LogicalOrExpressionContext, MultiplicativeExpressionContext, PostfixExpressionContext, PrimaryExpressionContext, ProgramContext, PropertyContext, PropertyValueContext, RegularElementContext, RelationalExpressionContext, ReturnStatementContext, ScriptBlockContext, SelectorContext, StatementContext, UnaryExpressionContext, VariableDeclarationContext } from "./generated/TSSParser";
-import TSSVisitor from "./generated/TSSVisitor";
-import { ASTNode } from "./nodes/ASTNode";
-import { ConditionalElementNode, ElementNode, RegularElementNode } from "./nodes/elements/ElementNode";
-import { ContentExpressionNode, JsExpressionNode, PropertyNode, PropertyValueNode } from "./nodes/elements/PropertyNode";
-import { SelectorNode } from "./nodes/elements/SelectorNode";
-import { AssignmentExpressionNode, BinaryExpressionNode, CallExpressionNode, ExpressionNode, IdentifierNode, MemberExpressionNode, UnaryExpressionNode } from "./nodes/ExpressionNode";
-import { BooleanLiteralNode, LiteralNode, NullLiteralNode, NumberLiteralNode, StringLiteralNode } from "./nodes/LiteralNode";
-import { ComponentNode } from "./nodes/program/ComponentNode";
-import { DefaultImportNode, ImportStatementNode, NamedImportNode } from "./nodes/program/ImportStatementNode";
-import { ProgramNode } from "./nodes/program/ProgramNode";
-import { ScriptBlockNode } from "./nodes/scriptblock/ScriptBlockNode";
-import { ExpressionStatementNode, FunctionDeclarationNode, IfStatementNode, ReturnStatementNode, StatementNode, VariableDeclarationNode } from "./nodes/scriptblock/StatementNode";
+import { AdditiveExpressionContext, AssignmentExpressionContext, ComponentContext, ConditionalElementContext, ContentExpressionContext, ElementContext, EqualityExpressionContext, ExpressionContext, ExpressionStatementContext, FunctionDeclarationContext, IfStatementContext, ImportStatementContext, JsExpressionContext, LiteralContext, LogicalAndExpressionContext, LogicalOrExpressionContext, MultiplicativeExpressionContext, PostfixExpressionContext, PrimaryExpressionContext, ProgramContext, PropertyContext, PropertyValueContext, RegularElementContext, RelationalExpressionContext, ReturnStatementContext, ScriptBlockContext, SelectorContext, StatementContext, UnaryExpressionContext, VariableDeclarationContext } from "./generated/TSSParser.js";
+import TSSVisitor from "./generated/TSSVisitor.js";
+import { ASTNode } from "./nodes/ASTNode.js";
+import { ConditionalElementNode, ElementNode, RegularElementNode } from "./nodes/elements/ElementNode.js";
+import { ContentExpressionNode, JsExpressionNode, PropertyNode, PropertyValueNode } from "./nodes/elements/PropertyNode.js";
+import { SelectorNode } from "./nodes/elements/SelectorNode.js";
+import { AssignmentExpressionNode, BinaryExpressionNode, CallExpressionNode, ExpressionNode, IdentifierNode, MemberExpressionNode, UnaryExpressionNode } from "./nodes/ExpressionNode.js";
+import { BooleanLiteralNode, LiteralNode, NullLiteralNode, NumberLiteralNode, StringLiteralNode } from "./nodes/LiteralNode.js";
+import { ComponentNode } from "./nodes/program/ComponentNode.js";
+import { DefaultImportNode, ImportStatementNode, NamedImportNode } from "./nodes/program/ImportStatementNode.js";
+import { ProgramNode } from "./nodes/program/ProgramNode.js";
+import { ScriptBlockNode } from "./nodes/scriptblock/ScriptBlockNode.js";
+import { ExpressionStatementNode, FunctionDeclarationNode, IfStatementNode, ReturnStatementNode, StatementNode, VariableDeclarationNode } from "./nodes/scriptblock/StatementNode.js";
 
 export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
 

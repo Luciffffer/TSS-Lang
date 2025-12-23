@@ -1,5 +1,5 @@
-import { ASTNode } from "./ASTNode";
-import { LiteralNode } from "./LiteralNode";
+import { ASTNode } from "./ASTNode.js";
+import { LiteralNode } from "./LiteralNode.js";
 
 export type ExpressionNode = 
     | AssignmentExpressionNode

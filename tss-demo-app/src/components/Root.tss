@@ -1,0 +1,51 @@
+@import { CounterComponent } from "./Counter.tss";
+
+@component Root {
+    script {
+        var appName = "TSS Demo Application";
+        state currentView = "counter";
+        
+        function switchView(view) {
+            currentView = view;
+        }
+    }
+
+    div.app-container {
+        header.app-header {
+            h1 {
+                content: appName "!";
+            }
+            
+            nav.app-nav {
+                button {
+                    onClick: { switchView("counter") };
+                    content: "Counter";
+                }
+                button {
+                    onClick: { switchView("todo") };
+                    content: "Todo List";
+                }
+            }
+        }
+        
+        main.app-main {
+            @if (currentView == "counter") {
+                Counter {
+
+                }
+            }
+            
+            @if (currentView == "todo") {
+                h2 {
+                    content: "Todo List View";
+                }
+            }
+        }
+        
+        footer.app-footer {
+            p {
+                content: "Built with TSS";
+            }
+        }
+    }
+}

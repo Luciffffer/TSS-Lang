@@ -1,4 +1,4 @@
-import { ASTNode } from "../ASTNode";
+import { ASTNode } from "../ASTNode.js";
 
 export type ImportStatementNode =
     | NamedImportNode

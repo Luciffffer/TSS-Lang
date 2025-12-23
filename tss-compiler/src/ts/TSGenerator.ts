@@ -1,24 +1,103 @@
-import { AssignmentExpressionNode, BinaryExpressionNode, CallExpressionNode, ExpressionNode, IdentifierNode } from "./nodes/ExpressionNode";
-import { ComponentNode } from "./nodes/program/ComponentNode";
-import { ImportStatementNode } from "./nodes/program/ImportStatementNode";
-import { ProgramNode } from "./nodes/program/ProgramNode";
-import { FunctionDeclarationNode, IfStatementNode, StatementNode, VariableDeclarationNode } from "./nodes/scriptblock/StatementNode";
+import { ConditionalElementNode, ElementNode, RegularElementNode } from "./nodes/elements/ElementNode.js";
+import { PropertyNode, PropertyValueNode } from "./nodes/elements/PropertyNode.js";
+import { AssignmentExpressionNode, BinaryExpressionNode, CallExpressionNode, ExpressionNode, IdentifierNode } from "./nodes/ExpressionNode.js";
+import { ComponentNode } from "./nodes/program/ComponentNode.js";
+import { ImportStatementNode } from "./nodes/program/ImportStatementNode.js";
+import { ProgramNode } from "./nodes/program/ProgramNode.js";
+import { FunctionDeclarationNode, IfStatementNode, StatementNode, VariableDeclarationNode } from "./nodes/scriptblock/StatementNode.js";
 
 export default class TSGenerator {
     private indent: number = 0;
+    private currentFunctionParams: string[] = [];
 
     generate(programNode: ProgramNode): string {
-        let output = this.generateImports(programNode.importStatements);
+        try {
+            // Validate the AST
+            this.validateProgram(programNode);
 
-        programNode.components.forEach(component => {
-            output += this.generateComponent(component);
+            let output = this.generateImports(programNode.importStatements);
+
+            let hasRootComponent = false;
+
+            programNode.components.forEach(component => {
+                try {
+                    output += this.generateComponent(component);
+                    if (component.name === 'Root') {
+                        hasRootComponent = true;
+                    }
+                } catch (error) {
+                    throw new Error(
+                        `Error generating component '${component.name}': ${
+                            error instanceof Error ? error.message : String(error)
+                        }`
+                    );
+                }
+            });
+
+            // Export all components
+            const componentNames = programNode.components.map(c => `${c.name}Component`);
+            output += `\nexport { ${componentNames.join(', ')} };\n`;
+
+            // Auto-register Root component if exists
+            if (hasRootComponent) {
+                output += `\n// Auto-register Root component\n`;
+                output += `import { TSSDOM } from 'tss-dom';\n`;
+                output += `TSSDOM.registerRoot(RootComponent);\n`;
+            }
+
+            return output;
+        } catch (error) {
+            if (error instanceof Error) {
+                throw new Error(`Code generation failed: ${error.message}`);
+            }
+            throw error;
+        }
+    }
+
+    private validateProgram(programNode: ProgramNode): void {
+        if (!programNode) {
+            throw new Error('Program node is null or undefined');
+        }
+
+        if (!Array.isArray(programNode.components)) {
+            throw new Error('Program node has invalid components array');
+        }
+
+        if (programNode.components.length === 0) {
+            throw new Error('No components found in TSS file');
+        }
+
+        // Validate each component
+        programNode.components.forEach((component, index) => {
+            if (!component.name) {
+                throw new Error(`Component at index ${index} has no name`);
+            }
+
+            if (!Array.isArray(component.elements)) {
+                throw new Error(`Component '${component.name}' has invalid elements array`);
+            }
         });
 
-        // Export all components
-        const componentNames = programNode.components.map(c => `${c.name}Component`);
-        output += `\nexport { ${componentNames.join(', ')} };\n`;
+        // Validate imports
+        if (!Array.isArray(programNode.importStatements)) {
+            throw new Error('Program node has invalid importStatements array');
+        }
 
-        return output;
+        programNode.importStatements.forEach((imp, index) => {
+            if (!imp.source) {
+                throw new Error(`Import statement at index ${index} has no source`);
+            }
+            
+            if (imp.type === 'NamedImport') {
+                if (!Array.isArray(imp.specifiers) || imp.specifiers.length === 0) {
+                    throw new Error(`Named import from '${imp.source}' has no specifiers`);
+                }
+            } else if (imp.type === 'DefaultImport') {
+                if (!imp.specifier) {
+                    throw new Error(`Default import from '${imp.source}' has no specifier`);
+                }
+            }
+        });
     }
 
     private generateImports(importStatements: ImportStatementNode[]): string {
@@ -129,17 +208,13 @@ export default class TSGenerator {
         let output = `${this.getIndent()}protected initializeComponent(): void {\n`;
         this.indent++;
 
-        // Initialize state variables (only once)
+        // Initialize state variables (always on first call from constructor)
         if (stateVars.length > 0) {
             stateVars.forEach(v => {
                 const initializer = v.initializer 
                     ? this.generateExpression(v.initializer, []) 
                     : 'undefined';
-                output += `${this.getIndent()}if (!this.${v.identifier}) {\n`;
-                this.indent++;
                 output += `${this.getIndent()}this.${v.identifier} = this.registerState(new State(${initializer}));\n`;
-                this.indent--;
-                output += `${this.getIndent()}}\n`;
             });
             output += '\n';
         }
@@ -159,9 +234,14 @@ export default class TSGenerator {
         let output = `${this.getIndent()}private ${func.name}(${params}): any {\n`;
         
         this.indent++;
+        const oldParams = this.currentFunctionParams || [];
+        this.currentFunctionParams = func.parameters;
+
         func.body.forEach(stmt => {
             output += this.generateStatement(stmt, stateVars);
         });
+
+        this.currentFunctionParams = oldParams;
         this.indent--;
         
         output += `${this.getIndent()}}\n\n`;
@@ -233,17 +313,169 @@ export default class TSGenerator {
         let output = `${this.getIndent()}protected render(): HTMLElement {\n`;
         this.indent++;
         
-        // TODO: Generate actual DOM from component's elements
-        // For now, create a placeholder
-        output += `${this.getIndent()}const rootDiv = document.createElement('div');\n\n`;
+        // Create root container
+        output += `${this.getIndent()}const container = document.createElement('div');\n`;
+        output += `${this.getIndent()}container.className = 'tss-component-root';\n\n`;
         
-        // Generate elements here...
+        // Generate each top-level element
+        component.elements.forEach((element, index) => {
+            output += this.generateElement(element, stateVars, `el${index}`);
+            output += `${this.getIndent()}container.appendChild(el${index});\n\n`;
+        });
         
-        output += `${this.getIndent()}return rootDiv;\n`;
+        output += `${this.getIndent()}return container;\n`;
         this.indent--;
         output += `${this.getIndent()}}\n`;
         
         return output;
+    }
+
+    private generateElement(element: ElementNode, stateVars: VariableDeclarationNode[], varName: string): string {
+        let output = '';
+        
+        if (element.type === 'ConditionalElement') {
+            output += this.generateConditionalElement(element, stateVars, varName);
+        } else {
+            output += this.generateRegularElement(element, stateVars, varName);
+        }
+        
+        return output;
+    }
+
+    private generateConditionalElement(element: ConditionalElementNode, stateVars: VariableDeclarationNode[], varName: string): string {
+        const condition = this.generateExpression(element.condition, stateVars);
+        let output = '';
+        
+        output += `${this.getIndent()}const ${varName} = document.createElement('div');\n`;
+        output += `${this.getIndent()}if (${condition}) {\n`;
+        this.indent++;
+        
+        // Generate children
+        element.children.forEach((child, index) => {
+            const childVar = `${varName}_child${index}`;
+            output += this.generateElement(child, stateVars, childVar);
+            output += `${this.getIndent()}${varName}.appendChild(${childVar});\n`;
+        });
+        
+        this.indent--;
+        output += `${this.getIndent()}}\n`;
+        
+        return output;
+    }
+
+    private generateRegularElement(element: RegularElementNode, stateVars: VariableDeclarationNode[], varName: string): string {
+        let output = '';
+        
+        // Check if this is a component reference
+        if (element.selector.isComponent) {
+            output += this.generateComponentReference(element, stateVars, varName);
+        } else {
+            output += this.generateHTMLElement(element, stateVars, varName);
+        }
+        
+        return output;
+    }
+
+    private generateComponentReference(element: RegularElementNode, stateVars: VariableDeclarationNode[], varName: string): string {
+        const componentName = `${element.selector.tag}Component`;
+        let output = '';
+        
+        // Create a wrapper div for the child component
+        output += `${this.getIndent()}const ${varName} = document.createElement('div');\n`;
+        output += `${this.getIndent()}${varName}.className = 'tss-component-wrapper';\n`;
+
+        // Build props object from properties
+        output += `${this.getIndent()}const ${varName}_props: any = {};\n`;
+        element.properties.forEach(prop => {
+            const value = this.generatePropertyValue(prop.value, stateVars);
+            output += `${this.getIndent()}${varName}_props.${prop.name} = ${value};\n`;
+        });
+        
+        // Instantiate and mount the component to the wrapper
+        output += `${this.getIndent()}const ${varName}_component = this.registerChild(new ${componentName}(${varName}_props));\n`;
+        output += `${this.getIndent()}${varName}_component.mount(${varName});\n`;
+        
+        return output;
+    }
+
+    private generateHTMLElement(element: RegularElementNode, stateVars: VariableDeclarationNode[], varName: string): string {
+        const tag = element.selector.tag || 'div';
+        let output = '';
+        
+        // Create element
+        output += `${this.getIndent()}const ${varName} = document.createElement('${tag}');\n`;
+        
+        // Set ID if present
+        if (element.selector.id) {
+            output += `${this.getIndent()}${varName}.id = '${element.selector.id}';\n`;
+        }
+        
+        // Set classes if present
+        if (element.selector.classes.length > 0) {
+            const classList = element.selector.classes.join(' ');
+            output += `${this.getIndent()}${varName}.className = '${classList}';\n`;
+        }
+        
+        // Set properties
+        element.properties.forEach(prop => {
+            output += this.generatePropertyAssignment(prop, stateVars, varName);
+        });
+        
+        // Add children
+        element.children.forEach((child, index) => {
+            const childVar = `${varName}_child${index}`;
+            output += this.generateElement(child, stateVars, childVar);
+            output += `${this.getIndent()}${varName}.appendChild(${childVar});\n`;
+        });
+        
+        return output;
+    }
+
+    private generatePropertyAssignment(prop: PropertyNode, stateVars: VariableDeclarationNode[], elementVar: string): string {
+        let output = '';
+        
+        // Check if it's an event handler (starts with 'on')
+        if (prop.name.startsWith('on')) {
+            const eventName = prop.name.substring(2).toLowerCase(); // onClick -> click
+            const handler = this.generatePropertyValue(prop.value, stateVars);
+            output += `${this.getIndent()}${elementVar}.addEventListener('${eventName}', (e) => ${handler});\n`;
+        } else if (prop.name === 'content') {
+            // Special handling for content property
+            const value = this.generatePropertyValue(prop.value, stateVars);
+            output += `${this.getIndent()}${elementVar}.textContent = ${value};\n`;
+        } else {
+            // Regular attribute
+            const value = this.generatePropertyValue(prop.value, stateVars);
+            output += `${this.getIndent()}${elementVar}.setAttribute('${prop.name}', ${value});\n`;
+        }
+        
+        return output;
+    }
+
+    private generatePropertyValue(value: PropertyValueNode, stateVars: VariableDeclarationNode[]): string {
+        switch (value.type) {
+            case 'StringLiteral':
+                return `"${value.value}"`;
+            
+            case 'ContentExpression':
+                // Template literal with interpolation
+                const parts = value.parts.map(part => {
+                    if (part.type === 'StringLiteral') {
+                        return part.value;
+                    } else {
+                        // Identifier - needs interpolation
+                        const expr = this.generateIdentifier(part as IdentifierNode, stateVars);
+                        return `\${${expr}}`;
+                    }
+                }).join('');
+                return `\`${parts}\``;
+            
+            case 'JsExpression':
+                return this.generateExpression(value.expression, stateVars);
+            
+            default:
+                return '""';
+        }
     }
 
     private generateExpression(expr: ExpressionNode, stateVars: VariableDeclarationNode[]): string {
@@ -325,16 +557,11 @@ export default class TSGenerator {
     }
 
     private generateIdentifier(expr: IdentifierNode, stateVars: VariableDeclarationNode[]): string {
-        const isState = stateVars.some(v => v.identifier === expr.name);
-        
-        // Check if it's a prop access
-        if (expr.name === 'message' || expr.name === 'counter' || expr.name === 'incrementCounter') {
-            // Could be a prop - check both
-            if (isState) {
-                return `this.${expr.name}.get()`;
-            }
-            return `(this.props.${expr.name} !== undefined ? this.props.${expr.name} : this.${expr.name})`;
+        if (this.currentFunctionParams.includes(expr.name)) {
+            return expr.name;
         }
+
+        const isState = stateVars.some(v => v.identifier === expr.name);
         
         if (isState) {
             return `this.${expr.name}.get()`;

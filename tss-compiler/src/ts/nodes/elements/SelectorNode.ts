@@ -1,4 +1,4 @@
-import { ASTNode } from "../ASTNode";
+import { ASTNode } from "../ASTNode.js";
 
 export interface SelectorNode extends ASTNode {
     type: 'Selector';
