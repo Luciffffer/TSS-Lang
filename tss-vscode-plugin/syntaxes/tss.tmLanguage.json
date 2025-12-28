@@ -37,7 +37,7 @@
           "patterns": [
             { "include": "#strings" },
             {
-              "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
+              "match": "\\b[a-zA-Z_][a-zA-Z0-9_-]*\\b",
               "name": "variable.other.readwrite.tss"
             },
             {
@@ -51,7 +51,7 @@
           ]
         },
         {
-          "begin": "(@import)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+          "begin": "(@import)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)",
           "beginCaptures": {
             "1": { "name": "keyword.control.import.tss" },
             "2": { "name": "variable.other.readwrite.tss" }
@@ -69,7 +69,7 @@
     },
 
     "component-declaration": {
-      "begin": "(@component)\\s+([A-Z][a-zA-Z0-9_]*)\\s*\\{",
+      "begin": "(@component)\\s+([A-Z][a-zA-Z0-9_-]*)\\s*\\{",
       "beginCaptures": {
         "1": { "name": "keyword.control.component.tss" },
         "2": { "name": "entity.name.type.class.tss" }
@@ -96,11 +96,46 @@
       "beginCaptures": {
         "1": { "name": "keyword.control.script.tss storage.type.tss" }
       },
-      "end": "\\}",
+      "end": "(?=\\})",
       "name": "meta.embedded.block.typescript.tss",
       "patterns": [
+        { "include": "#script-function-block" },
+        { "include": "#script-if-block" },
         { "include": "#script-keywords" },
         { "include": "#script-functions" },
+        { "include": "#script-expressions" },
+        { "include": "#strings" },
+        { "include": "#numbers" },
+        { "include": "#comments" }
+      ]
+    },
+
+    "script-function-block": {
+      "begin": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)\\s*\\([^)]*\\)\\s*\\{",
+      "beginCaptures": {
+        "1": { "name": "storage.type.function.tss" },
+        "2": { "name": "entity.name.function.tss" }
+      },
+      "end": "\\}",
+      "patterns": [
+        { "include": "#script-if-block" },
+        { "include": "#script-keywords" },
+        { "include": "#script-expressions" },
+        { "include": "#strings" },
+        { "include": "#numbers" },
+        { "include": "#comments" }
+      ]
+    },
+
+    "script-if-block": {
+      "begin": "\\b(if|else)\\s*(\\([^)]*\\))?\\s*\\{",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.tss" }
+      },
+      "end": "\\}",
+      "patterns": [
+        { "include": "#script-if-block" },
+        { "include": "#script-keywords" },
         { "include": "#script-expressions" },
         { "include": "#strings" },
         { "include": "#numbers" },
@@ -117,12 +152,16 @@
         {
           "match": "\\b(true|false|null|undefined)\\b",
           "name": "constant.language.tss"
+        },
+        {
+          "match": "\\bprops\\b",
+          "name": "variable.language.tss"
         }
       ]
     },
 
     "script-functions": {
-      "match": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s*\\(",
+      "match": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)\\s*\\(",
       "captures": {
         "1": { "name": "storage.type.function.tss" },
         "2": { "name": "entity.name.function.tss" }
@@ -132,7 +171,7 @@
     "script-expressions": {
       "patterns": [
         {
-          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\s*(?=\\()",
+          "match": "\\b[a-zA-Z_][a-zA-Z0-9_-]*\\s*(?=\\()",
           "name": "entity.name.function.tss"
         },
         {
@@ -140,7 +179,11 @@
           "name": "keyword.operator.tss"
         },
         {
-          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
+          "match": "\\bprops\\b",
+          "name": "variable.language.tss"
+        },
+        {
+          "match": "\\b[a-zA-Z_][a-zA-Z0-9_-]*\\b",
           "name": "variable.other.readwrite.tss"
         }
       ]
@@ -167,17 +210,35 @@
     },
 
     "regular-element": {
-      "begin": "\\b([a-z][a-zA-Z0-9_-]*|[A-Z][a-zA-Z0-9_]*)(#[a-zA-Z_][a-zA-Z0-9_-]*)?(\\.[a-zA-Z_][a-zA-Z0-9_-]*)*(\\s*\\{)",
-      "beginCaptures": {
-        "1": { "name": "entity.name.tag.tss" },
-        "2": { "name": "entity.other.attribute-name.id.css" },
-        "3": { "name": "entity.other.attribute-name.class.css" }
-      },
-      "end": "\\}",
       "patterns": [
-        { "include": "#property" },
-        { "include": "#element" },
-        { "include": "#comments" }
+        {
+          "begin": "\\b([A-Z][a-zA-Z0-9_-]*)(#[a-zA-Z_][a-zA-Z0-9_-]*)?(\\.[a-zA-Z_][a-zA-Z0-9_-]*)*(\\s*\\{)",
+          "beginCaptures": {
+            "1": { "name": "entity.name.type.class.tss" },
+            "2": { "name": "entity.other.attribute-name.id.css" },
+            "3": { "name": "entity.other.attribute-name.class.css" }
+          },
+          "end": "\\}",
+          "patterns": [
+            { "include": "#property" },
+            { "include": "#element" },
+            { "include": "#comments" }
+          ]
+        },
+        {
+          "begin": "\\b([a-z][a-zA-Z0-9_-]*)(#[a-zA-Z_][a-zA-Z0-9_-]*)?(\\.[a-zA-Z_][a-zA-Z0-9_-]*)*(\\s*\\{)",
+          "beginCaptures": {
+            "1": { "name": "entity.name.tag.tss" },
+            "2": { "name": "entity.other.attribute-name.id.css" },
+            "3": { "name": "entity.other.attribute-name.class.css" }
+          },
+          "end": "\\}",
+          "patterns": [
+            { "include": "#property" },
+            { "include": "#element" },
+            { "include": "#comments" }
+          ]
+        }
       ]
     },
 
@@ -199,7 +260,11 @@
         { "include": "#strings" },
         { "include": "#numbers" },
         {
-          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
+          "match": "\\bprops\\b",
+          "name": "variable.language.tss"
+        },
+        {
+          "match": "\\b[a-zA-Z_][a-zA-Z0-9_-]*\\b",
           "name": "variable.other.readwrite.tss"
         }
       ]
