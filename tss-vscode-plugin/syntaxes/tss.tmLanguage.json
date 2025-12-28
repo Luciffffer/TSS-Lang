@@ -1,75 +1,234 @@
 {
   "scopeName": "source.tss",
   "patterns": [
-    { "include": "#keywords" },
-    { "include": "#selectors" },
+    { "include": "#comments" },
+    { "include": "#import-statement" },
+    { "include": "#component-declaration" },
+    { "include": "#at-keywords" },
     { "include": "#script-block" },
+    { "include": "#element" },
     { "include": "#strings" },
-    { "include": "#numbers" },
-    { "include": "#embedded-js" },
-    { "include": "#content" },
-    { "include": "#identifiers" }
+    { "include": "#numbers" }
   ],
 
   "repository": {
-    "keywords": {
+    "comments": {
       "patterns": [
         {
-          "match": "@component\\b",
-          "name": "keyword.control.component.tss"
+          "name": "comment.line.double-slash.tss",
+          "match": "//.*$"
         },
         {
-          "match": "@if\\b",
-          "name": "keyword.control.conditional.tss"
-        },
-        {
-          "match": "\\bscript\\b",
-          "name": "keyword.control.script.tss"
-        },
-        {
-          "match": "\\bcontent\\b",
-          "name": "keyword.control.content.tss"
+          "name": "comment.block.tss",
+          "begin": "/\\*",
+          "end": "\\*/"
         }
       ]
     },
 
-    "selectors": {
+    "import-statement": {
       "patterns": [
         {
-          "match": "\\b[a-zA-Z][a-zA-Z0-9_-]*",
-          "name": "entity.name.tag.tss"
+          "begin": "(@import)\\s*\\{",
+          "beginCaptures": {
+            "1": { "name": "keyword.control.import.tss" }
+          },
+          "end": ";",
+          "patterns": [
+            { "include": "#strings" },
+            {
+              "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
+              "name": "variable.other.readwrite.tss"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.comma.tss"
+            },
+            {
+              "match": "\\bfrom\\b",
+              "name": "keyword.control.from.tss"
+            }
+          ]
         },
         {
-          "match": "\\.[a-zA-Z_][a-zA-Z0-9_-]*",
-          "name": "entity.other.attribute-name.class.tss"
-        },
+          "begin": "(@import)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+          "beginCaptures": {
+            "1": { "name": "keyword.control.import.tss" },
+            "2": { "name": "variable.other.readwrite.tss" }
+          },
+          "end": ";",
+          "patterns": [
+            {
+              "match": "\\bfrom\\b",
+              "name": "keyword.control.from.tss"
+            },
+            { "include": "#strings" }
+          ]
+        }
+      ]
+    },
+
+    "component-declaration": {
+      "begin": "(@component)\\s+([A-Z][a-zA-Z0-9_]*)\\s*\\{",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.component.tss" },
+        "2": { "name": "entity.name.type.class.tss" }
+      },
+      "end": "\\}",
+      "patterns": [
+        { "include": "#script-block" },
+        { "include": "#element" },
+        { "include": "#comments" }
+      ]
+    },
+
+    "at-keywords": {
+      "patterns": [
         {
-          "match": "#[a-zA-Z_][a-zA-Z0-9_-]*",
-          "name": "entity.other.attribute-name.id.tss"
+          "match": "@(component|import|if)\\b",
+          "name": "keyword.control.at-rule.tss"
         }
       ]
     },
 
     "script-block": {
-      "begin": "script\\s*\\{",
+      "begin": "\\b(script)\\s*\\{",
       "beginCaptures": {
-        "0": { "name": "keyword.control.script.tss" }
+        "1": { "name": "keyword.control.script.tss storage.type.tss" }
       },
       "end": "\\}",
-      "name": "meta.embedded.block.js",
+      "name": "meta.embedded.block.typescript.tss",
+      "patterns": [
+        { "include": "#script-keywords" },
+        { "include": "#script-functions" },
+        { "include": "#script-expressions" },
+        { "include": "#strings" },
+        { "include": "#numbers" },
+        { "include": "#comments" }
+      ]
+    },
+
+    "script-keywords": {
       "patterns": [
         {
-          "match": ".",
-          "name": "source.js"
+          "match": "\\b(state|var|const|let|function|return|if|else)\\b",
+          "name": "keyword.control.tss storage.type.tss"
+        },
+        {
+          "match": "\\b(true|false|null|undefined)\\b",
+          "name": "constant.language.tss"
         }
+      ]
+    },
+
+    "script-functions": {
+      "match": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s*\\(",
+      "captures": {
+        "1": { "name": "storage.type.function.tss" },
+        "2": { "name": "entity.name.function.tss" }
+      }
+    },
+
+    "script-expressions": {
+      "patterns": [
+        {
+          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\s*(?=\\()",
+          "name": "entity.name.function.tss"
+        },
+        {
+          "match": "[+\\-*/%=<>!&|?:]",
+          "name": "keyword.operator.tss"
+        },
+        {
+          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
+          "name": "variable.other.readwrite.tss"
+        }
+      ]
+    },
+
+    "element": {
+      "patterns": [
+        { "include": "#conditional-element" },
+        { "include": "#regular-element" }
+      ]
+    },
+
+    "conditional-element": {
+      "begin": "(@if)\\s*\\(",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.conditional.tss" }
+      },
+      "end": "\\}",
+      "patterns": [
+        { "include": "#script-expressions" },
+        { "include": "#element" },
+        { "include": "#comments" }
+      ]
+    },
+
+    "regular-element": {
+      "begin": "\\b([a-z][a-zA-Z0-9_-]*|[A-Z][a-zA-Z0-9_]*)(#[a-zA-Z_][a-zA-Z0-9_-]*)?(\\.[a-zA-Z_][a-zA-Z0-9_-]*)*(\\s*\\{)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.tag.tss" },
+        "2": { "name": "entity.other.attribute-name.id.css" },
+        "3": { "name": "entity.other.attribute-name.class.css" }
+      },
+      "end": "\\}",
+      "patterns": [
+        { "include": "#property" },
+        { "include": "#element" },
+        { "include": "#comments" }
+      ]
+    },
+
+    "property": {
+      "begin": "\\b([a-zA-Z_][a-zA-Z0-9_-]*)\\s*(:)",
+      "beginCaptures": {
+        "1": { "name": "support.type.property-name.css" },
+        "2": { "name": "punctuation.separator.key-value.css" }
+      },
+      "end": ";",
+      "patterns": [
+        { "include": "#property-values" }
+      ]
+    },
+
+    "property-values": {
+      "patterns": [
+        { "include": "#js-expression" },
+        { "include": "#strings" },
+        { "include": "#numbers" },
+        {
+          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
+          "name": "variable.other.readwrite.tss"
+        }
+      ]
+    },
+
+    "js-expression": {
+      "begin": "\\{",
+      "end": "\\}",
+      "name": "meta.embedded.expression.tss",
+      "patterns": [
+        { "include": "#script-expressions" },
+        { "include": "#strings" },
+        { "include": "#numbers" },
+        { "include": "#comments" }
       ]
     },
 
     "strings": {
       "patterns": [
         {
-          "match": "\"([^\"\\\\]|\\\\.)*\"",
-          "name": "string.quoted.double.tss"
+          "name": "string.quoted.double.tss",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.tss",
+              "match": "\\\\."
+            }
+          ]
         }
       ]
     },
@@ -77,38 +236,8 @@
     "numbers": {
       "patterns": [
         {
-          "match": "\\b[0-9]+\\b",
+          "match": "\\b[0-9]+(\\.[0-9]+)?\\b",
           "name": "constant.numeric.tss"
-        }
-      ]
-    },
-
-    "embedded-js": {
-      "begin": "\\{",
-      "end": "\\}",
-      "name": "meta.embedded.js.tss",
-      "patterns": [
-        {
-          "match": ".",
-          "name": "source.js"
-        }
-      ]
-    },
-
-    "content": {
-      "patterns": [
-        {
-          "match": "\\bcontent\\s*:",
-          "name": "keyword.operator.assignment.tss"
-        }
-      ]
-    },
-
-    "identifiers": {
-      "patterns": [
-        {
-          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b",
-          "name": "variable.other.tss"
         }
       ]
     }

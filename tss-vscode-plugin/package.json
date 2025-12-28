@@ -1,7 +1,7 @@
 {
   "name": "tss-lang",
   "displayName": "TSS Language Support",
-  "description": "Syntax highlighting for the CSS-like component DSL.",
+  "description": "Syntax highlighting for TSS.",
   "version": "1.0.0",
   "author": "Tim Noelmans",
   "engines": {
