@@ -1,6 +1,7 @@
 @component FeatureShowcase {
     script {
         state counter = 0;
+        state allTimeClicks = 0;
         state showDetails = false;
         var title = "TSS Feature Showcase";
         const maxCount = 10;
@@ -9,12 +10,14 @@
             if (counter < maxCount) {
                 counter = counter + 1;
             }
+            allTimeClicks = allTimeClicks + 1;
         }
         
         function decrement() {
             if (counter > 0) {
                 counter = counter - 1;
             }
+            allTimeClicks = allTimeClicks + 1;
         }
         
         function reset() {
@@ -28,8 +31,7 @@
         function getMessage() {
             if (counter >= maxCount) {
                 return "Maximum reached!";
-            }
-            if (counter <= 0) {
+            } else if (counter <= 0) {
                 return "Minimum reached!";
             }
             return "Keep going!";
@@ -160,7 +162,7 @@
                 
                 div.nested-level-1 {
                     div.nested-level-2 {
-                        p {
+                        p#nested-id.nested-class {
                             content: "Deeply nested content";
                         }
                     }
@@ -169,12 +171,8 @@
         }
         
         footer.showcase-footer {
-            p.footer-text {
-                content: "Built with TSS - A TypeScript-Style Syntax";
-            }
-            
             p.counter-summary {
-                content: "Total clicks: " counter;
+                content: "Total clicks: " allTimeClicks;
             }
         }
     }

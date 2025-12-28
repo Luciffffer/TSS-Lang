@@ -295,6 +295,7 @@ export default class TSGenerator {
             output += this.generateStatement(s, stateVars);
         });
         this.indent--;
+        output += `${this.getIndent()}}\n`;
 
         // Else-if clauses
         if (stmt.elseIfClauses && stmt.elseIfClauses.length > 0) {
@@ -306,6 +307,7 @@ export default class TSGenerator {
                     output += this.generateStatement(s, stateVars);
                 });
                 this.indent--;
+                output += `${this.getIndent()}}\n`;
             });
         }
         
@@ -317,9 +319,9 @@ export default class TSGenerator {
                 output += this.generateStatement(s, stateVars);
             });
             this.indent--;
+            output += `${this.getIndent()}}\n`;
         }
         
-        output += `${this.getIndent()}}\n`;
         return output;
     }
 
@@ -519,6 +521,11 @@ export default class TSGenerator {
             
             case 'MemberExpression':
                 const object = this.generateExpression(expr.object, stateVars);
+
+                if (expr.object.type === 'Identifier' && (expr.object as IdentifierNode).name === 'props') {
+                    return `this.props.${expr.property}`;
+                }
+
                 return `${object}.${expr.property}`;
             
             case 'Identifier':
@@ -581,12 +588,15 @@ export default class TSGenerator {
     }
 
     private generateIdentifier(expr: IdentifierNode, stateVars: VariableDeclarationNode[]): string {
+        if (expr.name === 'props') {
+            return 'this.props';
+        }
+        
         if (this.currentFunctionParams.includes(expr.name)) {
             return expr.name;
         }
 
         const isState = stateVars.some(v => v.identifier === expr.name);
-        
         if (isState) {
             return `this.${expr.name}.get()`;
         }

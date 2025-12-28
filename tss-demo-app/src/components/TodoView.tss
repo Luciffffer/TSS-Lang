@@ -2,8 +2,9 @@
 
 @component TodoView {
     script {
-        // TODO: fix props
-        var todoCount = 69;
+        if (!props.todoCount) {
+            props.todoCount = 0;
+        }
     }
 
     section.todo-wrapper {
@@ -12,7 +13,7 @@
         }
         
         p.todo-count {
-            content: "Total items: " todoCount;
+            content: { "Total items: " + props.todoCount };
         }
         
         div.todo-list {

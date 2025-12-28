@@ -1,4 +1,3 @@
-@import { Counter } from "./Counter.tss";
 @import { FeatureShowcase } from "./FeatureShowcase.tss";
 @import { TodoView } from "./TodoView.tss";
 
@@ -16,11 +15,9 @@
         function getViewTitle() {
             if (currentView == "showcase") {
                 return "Feature Showcase";
-            }
-            if (currentView == "counter") {
+            } else if (currentView == "counter") {
                 return "Counter Demo";
-            }
-            if (currentView == "todos") {
+            } else if (currentView == "todos") {
                 return "Todo List Demo";
             }
             return "Unknown View";
@@ -32,6 +29,7 @@
             div.header-content {
                 h1.app-title {
                     content: appName;
+                    aria-description: "This is a title";
                 }
                 
                 p.version-badge {
@@ -47,17 +45,12 @@
                 div.nav-buttons {
                     button.nav-btn {
                         onClick: { switchView("showcase") };
-                        content: "🎨 Showcase";
-                    }
-                    
-                    button.nav-btn {
-                        onClick: { switchView("counter") };
-                        content: "🔢 Counter";
+                        content: "Showcase";
                     }
                     
                     button.nav-btn {
                         onClick: { switchView("todos") };
-                        content: "✓ Todos";
+                        content: "Todos";
                     }
                 }
             }
@@ -98,15 +91,11 @@
         footer.app-footer {
             div.footer-content {
                 p.footer-tagline {
-                    content: "Built with TSS - TypeScript Styled Syntax";
-                }
-                
-                p.footer-features {
-                    content: "Features: State Management • Conditional Rendering • Component Composition";
+                    content: "Built with TSS";
                 }
                 
                 p.footer-copyright {
-                    content: "© 2025 TSS Framework";
+                    content: "© 2025 Tim Noelmans";
                 }
             }
         }
