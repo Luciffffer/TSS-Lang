@@ -117,6 +117,12 @@ export default class TSGenerator {
 
     private generateComponent(component: ComponentNode): string {
         const className = `${component.name}Component`;
+
+        // Validate first character is uppercase
+        if (className.charAt(0).toLowerCase() === className.charAt(0)) {
+            throw new Error(`Component name '${component.name}' must start with an uppercase letter.`);
+        }
+
         let output = `class ${className} extends TSSComponent {\n`;
 
         this.indent++;
@@ -179,7 +185,7 @@ export default class TSGenerator {
             output += `${this.getIndent()}private ${v.identifier}: State<any>;\n`;
         });
         
-        // Regular variable properties (that need to persist)
+        // Regular variable properties
         regularVars.forEach(v => {
             output += `${this.getIndent()}private ${v.identifier}: any;\n`;
         });
@@ -273,11 +279,10 @@ export default class TSGenerator {
                 return `${this.getIndent()}${this.generateExpression(stmt.expression, stateVars)};\n`;
             
             case 'FunctionDeclaration':
-                // Functions should be handled separately, not inline
-                return '';
+                throw new Error('Nested function declarations are not supported.');
             
             default:
-                return `${this.getIndent()}// TODO: Unsupported statement type\n`;
+                throw new Error(`Unsupported statement type.`);
         }
     }
 
@@ -293,7 +298,6 @@ export default class TSGenerator {
             ? this.generateExpression(stmt.initializer, stateVars) 
             : 'undefined';
         
-        // Use 'this.' for class properties
         return `${this.getIndent()}this.${stmt.identifier} = ${initializer};\n`;
     }
 
@@ -461,9 +465,9 @@ export default class TSGenerator {
     private generatePropertyAssignment(prop: PropertyNode, stateVars: VariableDeclarationNode[], elementVar: string): string {
         let output = '';
         
-        // Check if it's an event handler (starts with 'on')
+        // Check if it's an event handler (starts with on)
         if (prop.name.startsWith('on')) {
-            const eventName = prop.name.substring(2).toLowerCase(); // onClick -> click
+            const eventName = prop.name.substring(2).toLowerCase();
             const handler = this.generatePropertyValue(prop.value, stateVars);
             output += `${this.getIndent()}${elementVar}.addEventListener('${eventName}', (e) => ${handler});\n`;
         } else if (prop.name === 'content') {
@@ -576,9 +580,9 @@ export default class TSGenerator {
                 if (expr.operator === '=') {
                     return `this.${identifier}.set(${right})`;
                 } else {
-                    // For compound assignments like +=, we need to get the current value first
+                    // For compound assignments like +=, get the current value first
                     const currentValue = `this.${identifier}.get()`;
-                    const operation = expr.operator.slice(0, -1); // Remove the '=' to get the operator
+                    const operation = expr.operator.slice(0, -1);
                     return `this.${identifier}.set(${currentValue} ${operation} ${right})`;
                 }
             }

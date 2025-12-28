@@ -1,3 +1,5 @@
+@import { EventHandling } from "./EventHandling.tss";
+
 @component FeatureShowcase {
     script {
         state counter = 0;
@@ -26,6 +28,10 @@
         
         function toggleDetails() {
             showDetails = !showDetails;
+        }
+
+        function incrementAllTimeClicks() {
+            allTimeClicks += 1;
         }
         
         function getMessage() {
@@ -169,10 +175,12 @@
                 }
             }
         }
+
+        EventHandling { }
         
         footer.showcase-footer {
             p.counter-summary {
-                content: "Total clicks: " allTimeClicks;
+                content: "Total counter clicks: " allTimeClicks;
             }
         }
     }

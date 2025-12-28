@@ -22,7 +22,7 @@ A React-like frontend framework with CSS-inspired syntax.
     - [Imports \& Literals](#imports--literals)
   - [Quick Start](#quick-start)
     - [Building the Framework](#building-the-framework)
-      - [1. Build the Compiler](#1-build-the-compiler)
+      - [1. Build \& Test the Compiler](#1-build--test-the-compiler)
       - [2. Build the DOM Library](#2-build-the-dom-library)
       - [3. Build the Vite Plugin](#3-build-the-vite-plugin)
       - [4. Run the Demo App](#4-run-the-demo-app)
@@ -124,13 +124,19 @@ TSS features:
 
 Follow these steps to build all required packages:
 
-#### 1. Build the Compiler
+#### 1. Build & Test the Compiler
 
 ```bash
 cd tss-compiler
 npm install
 npm run build
-npm test  # Optional: run tests
+npm run test  # Optional: run tests
+```
+
+You can also rebuild the antlr Lexer, Listener, Parser, and Visitor with the following command:
+
+```bash
+npm run antlr
 ```
 
 #### 2. Build the DOM Library

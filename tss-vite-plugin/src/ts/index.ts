@@ -229,6 +229,14 @@ export default function tssPlugin(options: TSSPluginOptions = {}): Plugin {
                 const module = server.moduleGraph.getModuleById(file);
                 if (module) {
                     server.moduleGraph.invalidateModule(module);
+
+                    const affectedModules = [module];
+
+                    module.importers.forEach(importer => {
+                        affectedModules.push(importer);
+                    });
+
+                    return affectedModules;
                 }
 
                 return [];

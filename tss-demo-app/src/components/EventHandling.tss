@@ -1,0 +1,44 @@
+@component EventHandling {
+    script {
+        state isEventActive = false;
+        
+        function toggleEventActive() {
+            isEventActive = !isEventActive;
+        }
+    }
+    
+    section.event-handling-demo {
+        h2 {
+            content: "Other Event Handlers Demo";
+        }
+
+        div.event-status-container {
+            p.click-instructions {
+                content: "Interact with the buttons below to see event handling in action.";
+            }
+
+            p.event-status {
+                content: { "State: " + (isEventActive ? "🟢" : "🔴") };
+            }
+
+        }
+        
+
+        div.event-buttons {
+            button.event-btn {
+                onMouseOut: { toggleEventActive() };
+                content: "Mouse Out";
+            }
+            
+            button.event-btn {
+                onDblClick: { toggleEventActive() };
+                content: "Double Click";
+            }
+
+            button.event-btn {
+                onContextMenu: { toggleEventActive() };
+                content: "Right Click";
+            }
+        }
+    }
+}
