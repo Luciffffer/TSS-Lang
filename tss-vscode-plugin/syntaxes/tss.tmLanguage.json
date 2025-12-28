@@ -111,7 +111,7 @@
     "script-keywords": {
       "patterns": [
         {
-          "match": "\\b(state|var|const|let|function|return|if|else)\\b",
+          "match": "\\b(state|var|const|function|return|if|else)\\b",
           "name": "keyword.control.tss storage.type.tss"
         },
         {

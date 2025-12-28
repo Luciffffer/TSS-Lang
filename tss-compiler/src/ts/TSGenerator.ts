@@ -211,6 +211,9 @@ export default class TSGenerator {
         // Initialize state variables (always on first call from constructor)
         if (stateVars.length > 0) {
             stateVars.forEach(v => {
+                if (!v.initializer) {
+                    throw new Error(`State variable '${v.identifier}' must have an initializer.`);
+                }
                 const initializer = v.initializer 
                     ? this.generateExpression(v.initializer, []) 
                     : 'undefined';
@@ -230,6 +233,10 @@ export default class TSGenerator {
     }
 
     private generateFunction(func: FunctionDeclarationNode, stateVars: VariableDeclarationNode[]): string {
+        if (!func.name) {
+            throw new Error('Function declaration has no name');
+        }
+        
         const params = func.parameters.join(', ');
         let output = `${this.getIndent()}private ${func.name}(${params}): any {\n`;
         
@@ -278,6 +285,10 @@ export default class TSGenerator {
         stmt: VariableDeclarationNode, 
         stateVars: VariableDeclarationNode[]
     ): string {
+        if (!stmt.identifier) {
+            throw new Error('Variable declaration has no identifier');
+        }
+
         const initializer = stmt.initializer 
             ? this.generateExpression(stmt.initializer, stateVars) 
             : 'undefined';
@@ -469,6 +480,10 @@ export default class TSGenerator {
     }
 
     private generatePropertyValue(value: PropertyValueNode, stateVars: VariableDeclarationNode[]): string {
+        if (!value) {
+            return '""';
+        }
+        
         switch (value.type) {
             case 'StringLiteral':
                 return `"${value.value}"`;
@@ -588,6 +603,10 @@ export default class TSGenerator {
     }
 
     private generateIdentifier(expr: IdentifierNode, stateVars: VariableDeclarationNode[]): string {
+        if (!expr.name) {
+            throw new Error('Identifier has no name');
+        }
+        
         if (expr.name === 'props') {
             return 'this.props';
         }

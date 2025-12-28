@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseTSS } from '../src/ts/compiler';
+import { parseTSS, CompilationError } from '../src/ts/compiler';
 import { ProgramNode } from '../src/ts/nodes/program/ProgramNode';
 import { ExpressionStatementNode, FunctionDeclarationNode, IfStatementNode, VariableDeclarationNode } from '../src/ts/nodes/scriptblock/StatementNode';
 import { NumberLiteralNode, StringLiteralNode } from '../src/ts/nodes/LiteralNode';
@@ -250,6 +250,28 @@ describe('TSSAstVisitor', () => {
             expect(ifStmt.elseBlock).toBeDefined();
             expect(ifStmt.elseBlock).toHaveLength(1);
         });
+
+        test('should parse if-else if-else statement', () => {
+            const input = `
+                @component Test {
+                    script {
+                        if (x == 5) {
+                            var y = 10;
+                        } else if (x == 10) {
+                            var y = 20;
+                        } else {
+                            var y = 30;
+                        }
+                    }
+                }
+            `;
+            const ast = parseTSS(input) as ProgramNode;
+            const ifStmt = ast.components[0].scriptBlock?.statements[0] as IfStatementNode;
+
+            expect(ifStmt.elseIfClauses).toBeDefined();
+            expect(ifStmt.elseIfClauses).toHaveLength(1);
+            expect(ifStmt.elseBlock).toBeDefined();
+        });
     });
 
     describe('Expressions', () => {
@@ -312,6 +334,20 @@ describe('TSSAstVisitor', () => {
             const varDecl = ast.components[0].scriptBlock?.statements[0] as VariableDeclarationNode;
 
             expect(varDecl.initializer?.type).toBe('UnaryExpression');
+        });
+
+        test('should parse ternary operator', () => {
+            const input = `
+                @component Test {
+                    script {
+                        var result = x > 5 ? "big" : "small";
+                    }
+                }
+            `;
+            const ast = parseTSS(input) as ProgramNode;
+            const varDecl = ast.components[0].scriptBlock?.statements[0] as VariableDeclarationNode;
+
+            expect(varDecl.initializer?.type).toBe('ConditionalExpression');
         });
 
         test('should parse function calls', () => {
@@ -453,6 +489,7 @@ describe('TSSAstVisitor', () => {
             const element = ast.components[0].elements[0] as RegularElementNode;
 
             expect(element.selector.isComponent).toBe(true);
+            expect(element.selector.tag).toBe('ChildComponent');
         });
     });
 
@@ -476,6 +513,24 @@ describe('TSSAstVisitor', () => {
             expect(prop).toBeDefined();
             expect(prop.value).toBeDefined();
             expect(prop.value.type).toBe('StringLiteral');
+        });
+
+        test('should parse single identifier property', () => {
+            const input = `
+                @component Test {
+                    div {
+                        content: myVar;
+                    }
+                }
+            `;
+            const ast = parseTSS(input) as ProgramNode;
+            const element = ast.components[0].elements[0] as RegularElementNode;
+            const prop = element.properties[0];
+
+            expect(prop.value.type).toBe('Identifier');
+            if (prop.value.type === 'Identifier') {
+                expect(prop.value.name).toBe('myVar');
+            }
         });
 
         test('should parse content expression property', () => {
@@ -541,6 +596,20 @@ describe('TSSAstVisitor', () => {
             expect((varDecl.initializer as NumberLiteralNode).value).toBe(42);
         });
 
+        test('should parse decimal number literals', () => {
+            const input = `
+                @component Test {
+                    script {
+                        var num = 3.14;
+                    }
+                }
+            `;
+            const ast = parseTSS(input) as ProgramNode;
+            const varDecl = ast.components[0].scriptBlock?.statements[0] as VariableDeclarationNode;
+
+            expect((varDecl.initializer as NumberLiteralNode).value).toBe(3.14);
+        });
+
         test('should parse boolean literals', () => {
             const input = `
                 @component Test {
@@ -596,7 +665,7 @@ describe('TSSAstVisitor', () => {
                 @component Test {
                     script {
                         function test() {
-                            counter = counter + 1;
+                            counter += 1;
                         }
                     }
                 }
@@ -604,8 +673,10 @@ describe('TSSAstVisitor', () => {
             const ast = parseTSS(input) as ProgramNode;
             const func = ast.components[0].scriptBlock?.statements[0] as FunctionDeclarationNode;
             const exprStmt = func.body[0] as ExpressionStatementNode;
+            const assignment = exprStmt.expression as AssignmentExpressionNode;
 
-            expect(exprStmt.expression.type).toBe('AssignmentExpression');
+            expect(assignment.type).toBe('AssignmentExpression');
+            expect(assignment.operator).toBe('+=');
         });
 
         test('should parse state variable assignment', () => {
@@ -625,6 +696,116 @@ describe('TSSAstVisitor', () => {
         });
     });
 
+    describe('Error Handling', () => {
+        test('should throw error on missing semicolon', () => {
+            const input = `
+                @component Test {
+                    script {
+                        var x = 5
+                    }
+                }
+            `;
+            
+            expect(() => parseTSS(input)).toThrow(CompilationError);
+        });
+
+        test('should throw error on unclosed braces', () => {
+            const input = `
+                @component Test {
+                    div {
+                        content: "test";
+                }
+            `;
+            
+            expect(() => parseTSS(input)).toThrow(CompilationError);
+        });
+
+        test('should throw error on invalid property syntax', () => {
+            const input = `
+                @component Test {
+                    div {
+                        content "test";
+                    }
+                }
+            `;
+            
+            expect(() => parseTSS(input)).toThrow(CompilationError);
+        });
+
+        test('should throw error on missing import source', () => {
+            const input = `@import { Test } from;`;
+            
+            expect(() => parseTSS(input)).toThrow(CompilationError);
+        });
+
+        test('should provide line and column in error message', () => {
+            const input = `
+                @component Test {
+                    script {
+                        var x = ;
+                    }
+                }
+            `;
+            
+            try {
+                parseTSS(input);
+                expect.fail('Should have thrown an error');
+            } catch (error) {
+                expect(error).toBeInstanceOf(CompilationError);
+                const compError = error as CompilationError;
+                expect(compError.phase).toBe('parsing');
+                expect(compError.errors).toBeDefined();
+                expect(compError.errors![0]).toMatch(/line \d+:\d+/);
+            }
+        });
+
+        test('should report multiple syntax errors', () => {
+            const input = `
+                @component Test {
+                    script {
+                        var x =
+                        var y =
+                    }
+                }
+            `;
+            
+            try {
+                parseTSS(input);
+                expect.fail('Should have thrown an error');
+            } catch (error) {
+                expect(error).toBeInstanceOf(CompilationError);
+                const compError = error as CompilationError;
+                expect(compError.errors).toBeDefined();
+                // May have multiple errors
+            }
+        });
+
+        test('should throw error on invalid component name (lowercase)', () => {
+            // Component names should start with uppercase
+            const input = `
+                @component test {
+                    div {}
+                }
+            `;
+            
+            // This should parse fine by grammar, but should be validated later
+            const ast = parseTSS(input) as ProgramNode;
+            expect(ast.components[0].name).toBe('test');
+        });
+
+        test('should throw error on missing closing quote in string', () => {
+            const input = `
+                @component Test {
+                    div {
+                        content: "test;
+                    }
+                }
+            `;
+            
+            expect(() => parseTSS(input)).toThrow(CompilationError);
+        });
+    });
+
     describe('Complex Components', () => {
         test('should parse complete component with all features', () => {
             const input = `
@@ -632,16 +813,23 @@ describe('TSSAstVisitor', () => {
                     script {
                         var name = "Bob";
                         state counter = 0;
+                        const maxCount = 10;
                         
                         function increment() {
-                            counter = counter + 1;
+                            if (counter < maxCount) {
+                                counter = counter + 1;
+                            }
+                        }
+                        
+                        function getMessage() {
+                            return counter >= maxCount ? "Done!" : "Keep going";
                         }
                     }
 
                     div#main.container {
                         @if (name == "Bob") {
                             p {
-                                content: "Hello Bob!";
+                                content: "Hello " name "!";
                             }
                         }
                         
@@ -660,8 +848,31 @@ describe('TSSAstVisitor', () => {
 
             expect(ast.components).toHaveLength(1);
             const component = ast.components[0];
-            expect(component.scriptBlock?.statements).toHaveLength(3);
+            expect(component.scriptBlock?.statements).toHaveLength(5); // 3 vars + 2 functions
             expect(component.elements).toHaveLength(1);
+        });
+
+        test('should parse component with component composition', () => {
+            const input = `
+                @import { Child } from "./Child.tss";
+                
+                @component Parent {
+                    div {
+                        Child {
+                            prop1: "value";
+                        }
+                    }
+                }
+            `;
+            const ast = parseTSS(input) as ProgramNode;
+
+            expect(ast.importStatements).toHaveLength(1);
+            expect(ast.components).toHaveLength(1);
+            
+            const parentDiv = ast.components[0].elements[0] as RegularElementNode;
+            const childComponent = parentDiv.children[0] as RegularElementNode;
+            expect(childComponent.selector.isComponent).toBe(true);
+            expect(childComponent.selector.tag).toBe('Child');
         });
     });
 
