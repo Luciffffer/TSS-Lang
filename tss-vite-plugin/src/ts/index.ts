@@ -184,7 +184,7 @@ export default function tssPlugin(options: TSSPluginOptions = {}): Plugin {
                     return null;
                 }
 
-                console.log(`[tss] ✅ Successfully compiled ${filename}\n`);
+                console.log(`[tss] ✓ Successfully compiled ${filename}\n`);
 
                 return {
                     code: result.code,

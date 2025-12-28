@@ -324,7 +324,7 @@ export default class TSGenerator {
         
         // Else block
         if (stmt.elseBlock && stmt.elseBlock.length > 0) {
-            output += `${this.getIndent()}} else {\n`;
+            output += `${this.getIndent()}else {\n`;
             this.indent++;
             stmt.elseBlock.forEach(s => {
                 output += this.generateStatement(s, stateVars);

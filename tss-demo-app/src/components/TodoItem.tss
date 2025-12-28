@@ -1,10 +1,14 @@
 @component TodoItem {
     script {
-        state completed = false;
-        
-        if (!text) {
-            var text = "Empty todo";
+        var text;
+
+        if (props.text) {
+            text = props.text;
+        } else {
+            text = "Empty todo";
         }
+
+        state completed = false;
         
         function toggleComplete() {
             completed = !completed;

@@ -17,9 +17,13 @@
         }
         
         div.todo-list {
+            TodoItem {
+                text: "Learn TSS basics";
+            }
             TodoItem {}
-            TodoItem {}
-            TodoItem {}
+            TodoItem {
+                text: "Build a TSS app";
+            }
         }
     }
 }

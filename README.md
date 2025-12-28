@@ -50,10 +50,186 @@ TSS is a react-like frontend framework with syntax that looks like CSS.
 | | Block Comments | `/* comment */` | Multi-line comments |
 
 
-## Code Example
+## Working with TSS
 
+### VS Code Plugin
+
+To make working with TSS easier. I've included a small syntax highlighting VS Code plugin. It doesn't work perfectly, but it helps while developing a TSS app.
+
+Please read the `README.md` in the `tss-vscode-plugin` package on how to install this plugin (if you're using vscode).
+
+### Compiler
+
+To get started you should first build the `TSS-Compiler`. Go to the directory and run the following commands to build the compiler:
+
+```bash
+npm i
+npm run build
 ```
 
+If you wish to run tests simply run:
+
+```bash
+npm run test
+```
+
+### DOM
+
+TSS heavily relies on the `TSS-DOM` package for rendering and state management. Build this package with the following commands:
+
+```bash
+npm i
+npm run build
+```
+
+If you're starting a new TSS app, **remember to always have a dependency on this package.** E.g:
+
+```json
+"dependencies": {
+    "tss-dom": "file:../tss-dom"
+},
+```
+
+### Vite Plugin
+
+Go to the vite plugin directory and execute the following commands:
+
+```bash
+npm i
+npm run build
+```
+
+### Finally, your or my webapp
+
+Fortnithg
+
+## Code Example
+
+It's quite hard to highlight every single feature in one component, but I did my best to cover as many as possible.
+
+```
+// Imports
+@import { FeatureShowcase } from "./FeatureShowcase.tss";
+@import { TodoView } from "./TodoView.tss";
+
+@component Root {
+    script {
+        // Constant
+        const appName = "TSS Framework Demo";
+        
+        // Normal variable
+        var version = "1.0.0";
+
+        // State variable (causes rerenders)
+        state currentView = "showcase";
+        state todoCount = 3;
+        
+        // Functions
+        function switchView(view) {
+            // Assignment
+            currentView = view;
+        }
+        
+        function getViewTitle() {
+            // If and else if with return
+            if (currentView == "showcase") {
+                return "Feature Showcase";
+            } else if (currentView == "counter") {
+                return "Counter Demo";
+            } else if (currentView == "todos") {
+                return "Todo List Demo";
+            }
+            return "Unknown View";
+        }
+    }
+
+    // Id and class (can be multiple classes)
+    div#app.app-container {
+        header.app-header {
+            div.header-content {
+                h1.app-title {
+                    // Variable as content
+                    content: appName;
+                    // Html attributes
+                    aria-description: "This is a title";
+                }
+                
+                p.version-badge {
+                    // String interpolation
+                    content: "v" version;
+                }
+            }
+            
+            nav.app-nav {
+                h3 {
+                    // Normal string
+                    content: "Navigation";
+                }
+                
+                div.nav-buttons {
+                    button.nav-btn {
+                        // Onclick listener with js expression
+                        onClick: { switchView("showcase") };
+                        content: "Showcase";
+                    }
+                    
+                    button.nav-btn {
+                        onClick: { switchView("todos") };
+                        content: "Todos";
+                    }
+                }
+            }
+        }
+        
+        main.app-main {
+            div.view-header {
+                h2.current-view {
+                    // Js expression with return
+                    content: { getViewTitle() };
+                }
+            }
+            
+            // Conditional rendering
+            @if (currentView == "showcase") {
+                // Child component (imported)
+                FeatureShowcase {}
+            }
+            
+            @if (currentView == "counter") {
+                section.counter-wrapper {
+                    p.intro {
+                        content: "Interactive counter component with state management";
+                    }
+                    
+                    Counter {}
+                    
+                    p.description {
+                        content: "This demonstrates reactive state updates and event handling";
+                    }
+                }
+            }
+            
+            @if (currentView == "todos") {
+                TodoView {
+                    // Passing props to a child component.
+                    todoCount: todoCount;
+                }
+            }
+        }
+        
+        footer.app-footer {
+            div.footer-content {
+                p.footer-tagline {
+                    content: "Built with TSS";
+                }
+                
+                p.footer-copyright {
+                    content: "© 2025 Tim Noelmans";
+                }
+            }
+        }
+    }
+}
 ```
 
 ## Compilation Output
@@ -61,7 +237,165 @@ TSS is a react-like frontend framework with syntax that looks like CSS.
 The TSS code specified above will be compiled to the following JavaScript code:
 
 ```js
+import { TSSComponent, State } from 'tss-dom';
 
+import { FeatureShowcaseComponent } from './FeatureShowcase.tss';
+import { TodoViewComponent } from './TodoView.tss';
+
+class RootComponent extends TSSComponent {
+    private currentView: State<any>;
+    private todoCount: State<any>;
+    private appName: any;
+    private version: any;
+
+    constructor(props: any = {}) {
+        super(props);
+    }
+
+    protected initializeComponent(): void {
+        this.currentView = this.registerState(new State("showcase"));
+        this.todoCount = this.registerState(new State(3));
+
+        this.appName = "TSS Framework Demo";
+        this.version = "1.0.0";
+    }
+
+    private switchView(view): any {
+        this.currentView.set(view);
+    }
+
+    private getViewTitle(): any {
+        if (this.currentView.get() == "showcase") {
+            return "Feature Showcase";
+        }
+        else if (this.currentView.get() == "counter") {
+            return "Counter Demo";
+        }
+        else if (this.currentView.get() == "todos") {
+            return "Todo List Demo";
+        }
+        return "Unknown View";
+    }
+
+    protected render(): HTMLElement {
+        const container = document.createElement('div');
+        container.className = 'tss-component-root';
+
+        const el0 = document.createElement('div');
+        el0.id = 'app';
+        el0.className = 'app-container';
+        const el0_child0 = document.createElement('header');
+        el0_child0.className = 'app-header';
+        const el0_child0_child0 = document.createElement('div');
+        el0_child0_child0.className = 'header-content';
+        const el0_child0_child0_child0 = document.createElement('h1');
+        el0_child0_child0_child0.className = 'app-title';
+        el0_child0_child0_child0.textContent = this.appName;
+        el0_child0_child0_child0.setAttribute('aria-description', "This is a title");
+        el0_child0_child0.appendChild(el0_child0_child0_child0);
+        const el0_child0_child0_child1 = document.createElement('p');
+        el0_child0_child0_child1.className = 'version-badge';
+        el0_child0_child0_child1.textContent = `v${this.version}`;
+        el0_child0_child0.appendChild(el0_child0_child0_child1);
+        el0_child0.appendChild(el0_child0_child0);
+        const el0_child0_child1 = document.createElement('nav');
+        el0_child0_child1.className = 'app-nav';
+        const el0_child0_child1_child0 = document.createElement('h3');
+        el0_child0_child1_child0.textContent = "Navigation";
+        el0_child0_child1.appendChild(el0_child0_child1_child0);
+        const el0_child0_child1_child1 = document.createElement('div');
+        el0_child0_child1_child1.className = 'nav-buttons';
+        const el0_child0_child1_child1_child0 = document.createElement('button');
+        el0_child0_child1_child1_child0.className = 'nav-btn';
+        el0_child0_child1_child1_child0.addEventListener('click', (e) => this.switchView("showcase"));
+        el0_child0_child1_child1_child0.textContent = "Showcase";
+        el0_child0_child1_child1.appendChild(el0_child0_child1_child1_child0);
+        const el0_child0_child1_child1_child1 = document.createElement('button');
+        el0_child0_child1_child1_child1.className = 'nav-btn';
+        el0_child0_child1_child1_child1.addEventListener('click', (e) => this.switchView("todos"));
+        el0_child0_child1_child1_child1.textContent = "Todos";
+        el0_child0_child1_child1.appendChild(el0_child0_child1_child1_child1);
+        el0_child0_child1.appendChild(el0_child0_child1_child1);
+        el0_child0.appendChild(el0_child0_child1);
+        el0.appendChild(el0_child0);
+        const el0_child1 = document.createElement('main');
+        el0_child1.className = 'app-main';
+        const el0_child1_child0 = document.createElement('div');
+        el0_child1_child0.className = 'view-header';
+        const el0_child1_child0_child0 = document.createElement('h2');
+        el0_child1_child0_child0.className = 'current-view';
+        el0_child1_child0_child0.textContent = this.getViewTitle();
+        el0_child1_child0.appendChild(el0_child1_child0_child0);
+        el0_child1.appendChild(el0_child1_child0);
+        const el0_child1_child1 = document.createElement('div');
+        if (this.currentView.get() == "showcase") {
+            const el0_child1_child1_child0 = document.createElement('div');
+            el0_child1_child1_child0.className = 'tss-component-wrapper';
+            const el0_child1_child1_child0_props: any = {};
+            const el0_child1_child1_child0_component = this.registerChild(new FeatureShowcaseComponent(el0_child1_child1_child0_props));
+            el0_child1_child1_child0_component.mount(el0_child1_child1_child0);
+            el0_child1_child1.appendChild(el0_child1_child1_child0);
+        }
+        el0_child1.appendChild(el0_child1_child1);
+        const el0_child1_child2 = document.createElement('div');
+        if (this.currentView.get() == "counter") {
+            const el0_child1_child2_child0 = document.createElement('section');
+            el0_child1_child2_child0.className = 'counter-wrapper';
+            const el0_child1_child2_child0_child0 = document.createElement('p');
+            el0_child1_child2_child0_child0.className = 'intro';
+            el0_child1_child2_child0_child0.textContent = "Interactive counter component with state management";
+            el0_child1_child2_child0.appendChild(el0_child1_child2_child0_child0);
+            const el0_child1_child2_child0_child1 = document.createElement('div');
+            el0_child1_child2_child0_child1.className = 'tss-component-wrapper';
+            const el0_child1_child2_child0_child1_props: any = {};
+            const el0_child1_child2_child0_child1_component = this.registerChild(new CounterComponent(el0_child1_child2_child0_child1_props));
+            el0_child1_child2_child0_child1_component.mount(el0_child1_child2_child0_child1);
+            el0_child1_child2_child0.appendChild(el0_child1_child2_child0_child1);
+            const el0_child1_child2_child0_child2 = document.createElement('p');
+            el0_child1_child2_child0_child2.className = 'description';
+            el0_child1_child2_child0_child2.textContent = "This demonstrates reactive state updates and event handling";
+            el0_child1_child2_child0.appendChild(el0_child1_child2_child0_child2);
+            el0_child1_child2.appendChild(el0_child1_child2_child0);
+        }
+        el0_child1.appendChild(el0_child1_child2);
+        const el0_child1_child3 = document.createElement('div');
+        if (this.currentView.get() == "todos") {
+            const el0_child1_child3_child0 = document.createElement('div');
+            el0_child1_child3_child0.className = 'tss-component-wrapper';
+            const el0_child1_child3_child0_props: any = {};
+            el0_child1_child3_child0_props.todoCount = this.todoCount.get();
+            const el0_child1_child3_child0_component = this.registerChild(new TodoViewComponent(el0_child1_child3_child0_props));
+            el0_child1_child3_child0_component.mount(el0_child1_child3_child0);
+            el0_child1_child3.appendChild(el0_child1_child3_child0);
+        }
+        el0_child1.appendChild(el0_child1_child3);
+        el0.appendChild(el0_child1);
+        const el0_child2 = document.createElement('footer');
+        el0_child2.className = 'app-footer';
+        const el0_child2_child0 = document.createElement('div');
+        el0_child2_child0.className = 'footer-content';
+        const el0_child2_child0_child0 = document.createElement('p');
+        el0_child2_child0_child0.className = 'footer-tagline';
+        el0_child2_child0_child0.textContent = "Built with TSS";
+        el0_child2_child0.appendChild(el0_child2_child0_child0);
+        const el0_child2_child0_child1 = document.createElement('p');
+        el0_child2_child0_child1.className = 'footer-copyright';
+        el0_child2_child0_child1.textContent = "© 2025 Tim Noelmans";
+        el0_child2_child0.appendChild(el0_child2_child0_child1);
+        el0_child2.appendChild(el0_child2_child0);
+        el0.appendChild(el0_child2);
+        container.appendChild(el0);
+
+        return container;
+    }
+}
+
+
+export { RootComponent };
+
+// Auto-register Root component
+import { TSSDOM } from 'tss-dom';
+TSSDOM.registerRoot(RootComponent);
 ```
 
 ## EBNF Description

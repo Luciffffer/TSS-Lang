@@ -1,18 +1,27 @@
+// Imports
 @import { FeatureShowcase } from "./FeatureShowcase.tss";
 @import { TodoView } from "./TodoView.tss";
 
 @component Root {
     script {
-        var appName = "TSS Framework Demo";
+        // Constant
+        const appName = "TSS Framework Demo";
+        
+        // Normal variable
         var version = "1.0.0";
+
+        // State variable (causes rerenders)
         state currentView = "showcase";
         state todoCount = 3;
         
+        // Functions
         function switchView(view) {
+            // Assignment
             currentView = view;
         }
         
         function getViewTitle() {
+            // If and else if with return
             if (currentView == "showcase") {
                 return "Feature Showcase";
             } else if (currentView == "counter") {
@@ -24,26 +33,32 @@
         }
     }
 
+    // Id and class (can be multiple classes)
     div#app.app-container {
         header.app-header {
             div.header-content {
                 h1.app-title {
+                    // Variable as content
                     content: appName;
+                    // Html attributes
                     aria-description: "This is a title";
                 }
                 
                 p.version-badge {
+                    // String interpolation
                     content: "v" version;
                 }
             }
             
             nav.app-nav {
                 h3 {
+                    // Normal string
                     content: "Navigation";
                 }
                 
                 div.nav-buttons {
                     button.nav-btn {
+                        // Onclick listener with js expression
                         onClick: { switchView("showcase") };
                         content: "Showcase";
                     }
@@ -59,11 +74,14 @@
         main.app-main {
             div.view-header {
                 h2.current-view {
+                    // Js expression with return
                     content: { getViewTitle() };
                 }
             }
             
+            // Conditional rendering
             @if (currentView == "showcase") {
+                // Child component (imported)
                 FeatureShowcase {}
             }
             
@@ -83,6 +101,7 @@
             
             @if (currentView == "todos") {
                 TodoView {
+                    // Passing props to a child component.
                     todoCount: todoCount;
                 }
             }
