@@ -36,5 +36,12 @@ export interface IfStatementNode extends ASTNode {
     type: 'IfStatement';
     condition: ExpressionNode;
     thenBlock: StatementNode[];
+    elseIfClauses?: ElseIfClauseNode[];
     elseBlock?: StatementNode[];
+}
+
+export interface ElseIfClauseNode extends ASTNode {
+    type: 'ElseIfClause';
+    condition: ExpressionNode;
+    thenBlock: StatementNode[];
 }

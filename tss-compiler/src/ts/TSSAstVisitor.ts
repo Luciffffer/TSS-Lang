@@ -10,7 +10,7 @@ import { ComponentNode } from "./nodes/program/ComponentNode.js";
 import { DefaultImportNode, ImportStatementNode, NamedImportNode } from "./nodes/program/ImportStatementNode.js";
 import { ProgramNode } from "./nodes/program/ProgramNode.js";
 import { ScriptBlockNode } from "./nodes/scriptblock/ScriptBlockNode.js";
-import { ExpressionStatementNode, FunctionDeclarationNode, IfStatementNode, ReturnStatementNode, StatementNode, VariableDeclarationNode } from "./nodes/scriptblock/StatementNode.js";
+import { ElseIfClauseNode, ExpressionStatementNode, FunctionDeclarationNode, IfStatementNode, ReturnStatementNode, StatementNode, VariableDeclarationNode } from "./nodes/scriptblock/StatementNode.js";
 
 export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
 
@@ -163,18 +163,32 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
 
     visitIfStatement = (ctx: IfStatementContext): IfStatementNode => {
         const condition = this.visitExpression(ctx.expression()) as ExpressionNode;
-        const blocks = ctx.block_list();
-        const thenBlock = blocks[0].statement_list().map(stmt => 
+        const thenBlock = ctx.block().statement_list().map(stmt => 
             this.visitStatement(stmt) as StatementNode
         );
-        const elseBlock = blocks.length > 1
-            ? blocks[1].statement_list().map(stmt => this.visitStatement(stmt) as StatementNode)
+
+        const elseIfClauses: ElseIfClauseNode[] = ctx.elseIfClause_list().map(elseIfCtx => {
+            const elseIfCondition = this.visitExpression(elseIfCtx.expression()) as ExpressionNode;
+            const elseIfBlock = elseIfCtx.block().statement_list().map(stmt => 
+                this.visitStatement(stmt) as StatementNode
+            );
+            return {
+                condition: elseIfCondition,
+                thenBlock: elseIfBlock
+            } as ElseIfClauseNode;
+        });
+
+        const elseBlock = ctx.elseClause()
+            ? ctx.elseClause().block().statement_list().map(stmt => 
+                this.visitStatement(stmt) as StatementNode
+            )
             : undefined;
 
         return {
             type: 'IfStatement',
             condition: condition,
             thenBlock: thenBlock,
+            elseIfClauses: elseIfClauses,
             elseBlock: elseBlock
         };
     }
@@ -224,7 +238,7 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
     }
 
     visitSelector = (ctx: SelectorContext): SelectorNode => {
-        const tag = ctx.tagSelector() ? ctx.tagSelector().ID().getText() : undefined;
+        const tag = ctx.ID() ? ctx.ID().getText() : undefined;
         const id = ctx.idSelector() ? ctx.idSelector().ID().getText() : undefined;
         const classes = ctx.classSelector_list().map(cls => cls.ID().getText());
         
@@ -261,6 +275,12 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
             return this.visitContentExpression(ctx.contentExpression()) as ContentExpressionNode;
         } else if (ctx.jsExpression()) {
             return this.visitJsExpression(ctx.jsExpression()) as JsExpressionNode;
+        } else if (ctx.ID()) {
+            const identifier: IdentifierNode = {
+                type: 'Identifier',
+                name: ctx.ID().getText()
+            };
+            return identifier;
         }
         throw new Error("Unknown property value type");
     }
@@ -299,37 +319,34 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
     }
 
     visitAssignmentExpression = (ctx: AssignmentExpressionContext): ExpressionNode => {
-        const left = this.visitLogicalOrExpression(ctx.logicalOrExpression()) as ExpressionNode;
+        const left = this.visitConditionalExpression(ctx.conditionalExpression()) as ExpressionNode;
     
-    if (ctx.assignmentExpression()) {
-        // This is an assignment expression
-        const right = this.visitAssignmentExpression(ctx.assignmentExpression()) as ExpressionNode;
-        
-        // Determine the operator from the context
-        const text = ctx.getText();
-        let operator: '=' | '+=' | '-=' | '*=' | '/=' = '=';
-        
-        if (text.includes('+=')) {
-            operator = '+=';
-        } else if (text.includes('-=')) {
-            operator = '-=';
-        } else if (text.includes('*=')) {
-            operator = '*=';
-        } else if (text.includes('/=')) {
-            operator = '/=';
+        if (ctx.assignmentExpression()) {
+            const right = this.visitAssignmentExpression(ctx.assignmentExpression()) as ExpressionNode;
+            
+            let operator: '=' | '+=' | '-=' | '*=' | '/=' = '=';
+            const fullText = ctx.getText();
+            const leftText = ctx.conditionalExpression().getText();
+
+            const operatorText = fullText.substring(leftText.length, fullText.length - ctx.assignmentExpression().getText().length).trim();
+            
+            if (operatorText.includes('+=')) operator = '+=';
+            else if (operatorText.includes('-=')) operator = '-=';
+            else if (operatorText.includes('*=')) operator = '*=';
+            else if (operatorText.includes('/=')) operator = '/=';
+            else operator = '=';
+            
+            const assignmentExpr: AssignmentExpressionNode = {
+                type: 'AssignmentExpression',
+                operator: operator,
+                left: left,
+                right: right
+            };
+            
+            return assignmentExpr;
         }
         
-        const assignmentExpr: AssignmentExpressionNode = {
-            type: 'AssignmentExpression',
-            operator: operator,
-            left: left,
-            right: right
-        };
-        
-        return assignmentExpr;
-    }
-    
-    return left;
+        return left;
     }
 
     visitLogicalOrExpression = (ctx: LogicalOrExpressionContext): ExpressionNode => {
@@ -382,19 +399,21 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
             return operands[0];
         }
 
-        // Get operator from the context text
-        const text = ctx.getText();
-        const operator = text.includes('==') ? '==' : '!=';
+        let result = operands[0];
+        const fullText = ctx.getText();
 
-        return operands.reduce((left, right) => {
+        for (let i = 1; i < operands.length; i++) {
+            const operator = fullText.includes('==') ? '==' : '!=';
             const binaryExpr: BinaryExpressionNode = {
                 type: 'BinaryExpression',
-                operator: operator as '==' | '!=',
-                left: left,
-                right: right
+                operator: operator,
+                left: result,
+                right: operands[i]
             };
-            return binaryExpr;
-        });
+            result = binaryExpr;
+        }
+
+        return result;
     }
 
     visitRelationalExpression = (ctx: RelationalExpressionContext): ExpressionNode => {
@@ -406,23 +425,26 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
             return operands[0];
         }
 
-        // Determine operator from context
-        const text = ctx.getText();
-        let operator: '<' | '>' | '<=' | '>=' = '<';
-        if (text.includes('<=')) operator = '<=';
-        else if (text.includes('>=')) operator = '>=';
-        else if (text.includes('>')) operator = '>';
-        else operator = '<';
+        let result = operands[0];
+        const fullText = ctx.getText();
 
-        return operands.reduce((left, right) => {
+        for (let i = 1; i < operands.length; i++) {
+            let operator: '<' | '<=' | '>' | '>=' = '<';
+            if (fullText.includes('<=')) operator = '<=';
+            else if (fullText.includes('>=')) operator = '>=';
+            else if (fullText.includes('>')) operator = '>';
+            else operator = '<';
+
             const binaryExpr: BinaryExpressionNode = {
                 type: 'BinaryExpression',
                 operator: operator,
-                left: left,
-                right: right
+                left: result,
+                right: operands[i]
             };
-            return binaryExpr;
-        });
+            result = binaryExpr;
+        }
+
+        return result;
     }
 
     visitAdditiveExpression = (ctx: AdditiveExpressionContext): ExpressionNode => {
@@ -434,19 +456,27 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
             return operands[0];
         }
 
-        // Determine operator
-        const text = ctx.getText();
-        const operator = text.includes('+') ? '+' : '-';
+        let result = operands[0];
+        const fullText = ctx.getText();
+        let currentPos = operands[0];
 
-        return operands.reduce((left, right) => {
+        for (let i = 1; i < operands.length; i++) {
+            const prevText = ctx.multiplicativeExpression_list()[i - 1].getText();
+            const currText = ctx.multiplicativeExpression_list()[i].getText();
+            const between = fullText.split(prevText)[1].split(currText)[0];
+            
+            const operator: '+' | '-' = between.includes('+') ? '+' : '-';
+            
             const binaryExpr: BinaryExpressionNode = {
                 type: 'BinaryExpression',
-                operator: operator as '+' | '-',
-                left: left,
-                right: right
+                operator: operator,
+                left: result,
+                right: operands[i]
             };
-            return binaryExpr;
-        });
+            result = binaryExpr;
+        }
+
+        return result;
     }
 
     visitMultiplicativeExpression = (ctx: MultiplicativeExpressionContext): ExpressionNode => {
@@ -458,22 +488,29 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
             return operands[0];
         }
 
-        // Determine operator
-        const text = ctx.getText();
-        let operator: '*' | '/' | '%' = '*';
-        if (text.includes('%')) operator = '%';
-        else if (text.includes('/')) operator = '/';
-        else operator = '*';
+        let result = operands[0];
+        const fullText = ctx.getText();
 
-        return operands.reduce((left, right) => {
+        for (let i = 1; i < operands.length; i++) {
+            let operator: '*' | '/' | '%' = '*';
+            const prevText = ctx.unaryExpression_list()[i - 1].getText();
+            const currText = ctx.unaryExpression_list()[i].getText();
+            const between = fullText.split(prevText)[1].split(currText)[0];
+            
+            if (between.includes('%')) operator = '%';
+            else if (between.includes('/')) operator = '/';
+            else operator = '*';
+            
             const binaryExpr: BinaryExpressionNode = {
                 type: 'BinaryExpression',
                 operator: operator,
-                left: left,
-                right: right
+                left: result,
+                right: operands[i]
             };
-            return binaryExpr;
-        });
+            result = binaryExpr;
+        }
+
+        return result;
     }
 
     visitUnaryExpression = (ctx: UnaryExpressionContext): ExpressionNode => {
@@ -498,36 +535,35 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
     visitPostfixExpression = (ctx: PostfixExpressionContext): ExpressionNode => {
         let expr = this.visitPrimaryExpression(ctx.primaryExpression()) as ExpressionNode;
 
-        // Process call and member suffixes in order
-        const callSuffixes = ctx.callSuffix_list();
-        const memberSuffixes = ctx.memberSuffix_list();
-        
-        // We need to process them in the order they appear
-        // For simplicity, we'll process all member accesses then all calls
-        // A more robust solution would interleave them based on position
-        
-        for (const memberSuffix of memberSuffixes) {
-            const memberExpr: MemberExpressionNode = {
-                type: 'MemberExpression',
-                object: expr,
-                property: memberSuffix.ID().getText()
-            };
-            expr = memberExpr;
-        }
+        // Get all suffixes and process them in order
+        const children = ctx.children || [];
 
-        for (const callSuffix of callSuffixes) {
-            const args = callSuffix.argumentList() 
-                ? callSuffix.argumentList().expression_list().map(e => 
-                    this.visitExpression(e) as ExpressionNode
-                )
-                : [];
+        for (let i = 1; i < children.length; i++) {
+            const child = children[i];
             
-            const callExpr: CallExpressionNode = {
-                type: 'CallExpression',
-                callee: expr,
-                arguments: args
-            };
-            expr = callExpr;
+            if (child.constructor.name === 'CallSuffixContext') {
+                // Process call suffix
+                const callCtx = child as any;
+                const args = callCtx.argumentList() 
+                    ? callCtx.argumentList().expression_list().map((e: any) => 
+                        this.visitExpression(e) as ExpressionNode
+                    )
+                    : [];
+                
+                expr = {
+                    type: 'CallExpression',
+                    callee: expr,
+                    arguments: args
+                } as CallExpressionNode;
+            } else if (child.constructor.name === 'MemberSuffixContext') {
+                // Process member suffix
+                const memberCtx = child as any;
+                expr = {
+                    type: 'MemberExpression',
+                    object: expr,
+                    property: memberCtx.ID().getText()
+                } as MemberExpressionNode;
+            }
         }
 
         return expr;

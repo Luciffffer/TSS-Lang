@@ -10,6 +10,7 @@ export interface PropertyNode extends ASTNode {
 
 export type PropertyValueNode =
     | StringLiteralNode
+    | IdentifierNode
     | ContentExpressionNode
     | JsExpressionNode;
 

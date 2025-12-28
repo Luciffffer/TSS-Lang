@@ -15,12 +15,13 @@ import { ParameterListContext } from "./TSSParser.js";
 import { BlockContext } from "./TSSParser.js";
 import { ReturnStatementContext } from "./TSSParser.js";
 import { IfStatementContext } from "./TSSParser.js";
+import { ElseIfClauseContext } from "./TSSParser.js";
+import { ElseClauseContext } from "./TSSParser.js";
 import { ExpressionStatementContext } from "./TSSParser.js";
 import { ElementContext } from "./TSSParser.js";
 import { ConditionalElementContext } from "./TSSParser.js";
 import { RegularElementContext } from "./TSSParser.js";
 import { SelectorContext } from "./TSSParser.js";
-import { TagSelectorContext } from "./TSSParser.js";
 import { IdSelectorContext } from "./TSSParser.js";
 import { ClassSelectorContext } from "./TSSParser.js";
 import { PropertyContext } from "./TSSParser.js";
@@ -30,6 +31,7 @@ import { ContentPartContext } from "./TSSParser.js";
 import { JsExpressionContext } from "./TSSParser.js";
 import { ExpressionContext } from "./TSSParser.js";
 import { AssignmentExpressionContext } from "./TSSParser.js";
+import { ConditionalExpressionContext } from "./TSSParser.js";
 import { LogicalOrExpressionContext } from "./TSSParser.js";
 import { LogicalAndExpressionContext } from "./TSSParser.js";
 import { EqualityExpressionContext } from "./TSSParser.js";
@@ -127,6 +129,18 @@ export default class TSSVisitor<Result> extends ParseTreeVisitor<Result> {
 	 */
 	visitIfStatement?: (ctx: IfStatementContext) => Result;
 	/**
+	 * Visit a parse tree produced by `TSSParser.elseIfClause`.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	visitElseIfClause?: (ctx: ElseIfClauseContext) => Result;
+	/**
+	 * Visit a parse tree produced by `TSSParser.elseClause`.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	visitElseClause?: (ctx: ElseClauseContext) => Result;
+	/**
 	 * Visit a parse tree produced by `TSSParser.expressionStatement`.
 	 * @param ctx the parse tree
 	 * @return the visitor result
@@ -156,12 +170,6 @@ export default class TSSVisitor<Result> extends ParseTreeVisitor<Result> {
 	 * @return the visitor result
 	 */
 	visitSelector?: (ctx: SelectorContext) => Result;
-	/**
-	 * Visit a parse tree produced by `TSSParser.tagSelector`.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	visitTagSelector?: (ctx: TagSelectorContext) => Result;
 	/**
 	 * Visit a parse tree produced by `TSSParser.idSelector`.
 	 * @param ctx the parse tree
@@ -216,6 +224,12 @@ export default class TSSVisitor<Result> extends ParseTreeVisitor<Result> {
 	 * @return the visitor result
 	 */
 	visitAssignmentExpression?: (ctx: AssignmentExpressionContext) => Result;
+	/**
+	 * Visit a parse tree produced by `TSSParser.conditionalExpression`.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	visitConditionalExpression?: (ctx: ConditionalExpressionContext) => Result;
 	/**
 	 * Visit a parse tree produced by `TSSParser.logicalOrExpression`.
 	 * @param ctx the parse tree

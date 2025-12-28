@@ -8,8 +8,8 @@ program
     ;
 
 importStatement
-    : '@import' '{' importList '}' 'from' STRING ';'
-    | '@import' ID 'from' STRING ';'
+    : IMPORT '{' importList '}' 'from' STRING ';'
+    | IMPORT ID 'from' STRING ';'
     ;
 
 importList
@@ -54,7 +54,15 @@ returnStatement
     ;
 
 ifStatement
-    : 'if' '(' expression ')' block ('else' block)?
+    : 'if' '(' expression ')' block elseIfClause* elseClause?
+    ;
+
+elseIfClause
+    : ELSE 'if' '(' expression ')' block
+    ;
+
+elseClause
+    : ELSE block
     ;
 
 expressionStatement
@@ -76,12 +84,7 @@ regularElement
     ;
 
 selector
-    : tagSelector idSelector? classSelector*
-    | ID
-    ;
-
-tagSelector
-    : ID
+    : ID idSelector? classSelector*
     ;
 
 idSelector
@@ -101,6 +104,7 @@ propertyValue
     : stringLiteral
     | contentExpression
     | jsExpression
+    | ID
     ;
 
 contentExpression
@@ -122,7 +126,11 @@ expression
     ;
 
 assignmentExpression
-    : logicalOrExpression (('=' | '+=' | '-=' | '*=' | '/=') assignmentExpression)?
+    : conditionalExpression (('=' | '+=' | '-=' | '*=' | '/=') assignmentExpression)?
+    ;
+
+conditionalExpression
+    : logicalOrExpression ('?' expression ':' conditionalExpression)?
     ;
 
 logicalOrExpression
@@ -189,6 +197,7 @@ stringLiteral
 // === LEXER RULES ===
 
 // Keywords
+IMPORT      : '@import';
 COMPONENT   : '@component';
 IF          : '@if';
 SCRIPT      : 'script';
@@ -197,6 +206,7 @@ LET         : 'var';
 STATE       : 'state';
 FUNCTION    : 'function';
 RETURN      : 'return';
+ELSE        : 'else';
 NULL        : 'null';
 
 // Literals
@@ -204,10 +214,10 @@ BOOLEAN     : 'true' | 'false';
 NUMBER      : [0-9]+ ('.' [0-9]+)?;
 STRING      : '"' (~["\r\n])* '"';
 
-// Identifiers
-ID          : [a-zA-Z_][a-zA-Z0-9_-]*;
-
 // Whitespace and Comments
 WS          : [ \t\r\n]+ -> skip;
 LINE_COMMENT: '//' ~[\r\n]* -> skip;
 BLOCK_COMMENT: '/*' .*? '*/' -> skip;
+
+// Identifiers
+ID          : [a-zA-Z_][a-zA-Z0-9_-]*;

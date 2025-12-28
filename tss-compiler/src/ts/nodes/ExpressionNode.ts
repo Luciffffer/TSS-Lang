@@ -3,6 +3,7 @@ import { LiteralNode } from "./LiteralNode.js";
 
 export type ExpressionNode = 
     | AssignmentExpressionNode
+    | ConditionalExpressionNode
     | BinaryExpressionNode
     | UnaryExpressionNode
     | CallExpressionNode
@@ -15,6 +16,13 @@ export interface AssignmentExpressionNode extends ASTNode {
     operator: '=' | '+=' | '-=' | '*=' | '/=';
     left: ExpressionNode;
     right: ExpressionNode;
+}
+
+export interface ConditionalExpressionNode extends ASTNode {
+    type: 'ConditionalExpression';
+    condition: ExpressionNode;
+    thenExpression: ExpressionNode;
+    elseExpression: ExpressionNode;
 }
 
 export interface BinaryExpressionNode extends ASTNode {

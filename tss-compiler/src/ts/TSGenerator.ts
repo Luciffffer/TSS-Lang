@@ -105,7 +105,8 @@ export default class TSGenerator {
 
         importStatements.forEach(imp => {
             if (imp.type === 'NamedImport') {
-                imports += `import { ${imp.specifiers.join(', ')} } from '${imp.source}';\n`;
+                const specifiers = imp.specifiers.map(s => `${s} as ${s}Component`).join(', ');
+                imports += `import { ${specifiers} } from '${imp.source}';\n`;
             } else {
                 imports += `import ${imp.specifier} from '${imp.source}';\n`;
             }
@@ -295,7 +296,21 @@ export default class TSGenerator {
             output += this.generateStatement(s, stateVars);
         });
         this.indent--;
+
+        // Else-if clauses
+        if (stmt.elseIfClauses && stmt.elseIfClauses.length > 0) {
+            stmt.elseIfClauses.forEach(elseIf => {
+                const elseIfCondition = this.generateExpression(elseIf.condition, stateVars);
+                output += `${this.getIndent()}else if (${elseIfCondition}) {\n`;
+                this.indent++;
+                elseIf.thenBlock.forEach(s => {
+                    output += this.generateStatement(s, stateVars);
+                });
+                this.indent--;
+            });
+        }
         
+        // Else block
         if (stmt.elseBlock && stmt.elseBlock.length > 0) {
             output += `${this.getIndent()}} else {\n`;
             this.indent++;
@@ -456,6 +471,9 @@ export default class TSGenerator {
         switch (value.type) {
             case 'StringLiteral':
                 return `"${value.value}"`;
+
+            case 'Identifier':
+                return this.generateIdentifier(value, stateVars);
             
             case 'ContentExpression':
                 // Template literal with interpolation
@@ -483,12 +501,19 @@ export default class TSGenerator {
             case 'AssignmentExpression':
                 return this.generateAssignmentExpression(expr, stateVars);
 
+            case 'ConditionalExpression':
+                const condition = this.generateExpression(expr.condition, stateVars);
+                const thenExpr = this.generateExpression(expr.thenExpression, stateVars);
+                const elseExpr = this.generateExpression(expr.elseExpression, stateVars);
+                return `(${condition} ? ${thenExpr} : ${elseExpr})`;
+
             case 'BinaryExpression':
                 return this.generateBinaryExpression(expr, stateVars);
             
             case 'UnaryExpression':
                 const operand = this.generateExpression(expr.operand, stateVars);
-                return `${expr.operator}${operand}`;
+                const space = (expr.operator === '-' || expr.operator === '+') ? ' ' : '';
+                return `${expr.operator}${space}${operand}`;
             
             case 'CallExpression':
                 return this.generateCallExpression(expr, stateVars);
