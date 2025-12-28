@@ -178,7 +178,8 @@ argumentList
     ;
 
 primaryExpression
-    : ID
+    : PROPS
+    | ID
     | literal
     | '(' expression ')'
     ;
@@ -202,11 +203,12 @@ COMPONENT   : '@component';
 IF          : '@if';
 SCRIPT      : 'script';
 CONST       : 'const';
-LET         : 'var';
+VAR         : 'var';
 STATE       : 'state';
 FUNCTION    : 'function';
 RETURN      : 'return';
 ELSE        : 'else';
+PROPS       : 'props';
 NULL        : 'null';
 
 // Literals

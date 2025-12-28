@@ -1,111 +1,242 @@
-# Frontend Framework: TSS
+# TSS Framework
 
-- Naam: Tim Noelmans
-- Klasgroep: IAO3
+- **Student**: Tim Noelmans
+- **Class**: IAO3
 
-TSS is a react-like frontend framework with syntax that looks like CSS.
+A React-like frontend framework with CSS-inspired syntax.
 
-## Supported Features
+---
 
-| Category | Feature | Syntax Example | Description |
-|----------|---------|----------------|-------------|
-| **Component System** | Component Declaration | `@component MyComponent { }` | Define reusable components |
-| | Component Composition | `Counter { }` | Nest components as children |
-| | Props Access | `props.text` | Access component properties |
-| **State Management** | State Variables | `state count = 0;` | Reactive state with automatic re-rendering |
-| | State Updates | `count = count + 1;` | Automatically calls `.set()` internally |
-| | State Access | `count` | Automatically calls `.get()` in expressions |
-| **Variables** | Regular Variables | `var name = "value";` | Mutable variables |
-| | Constants | `const MAX = 10;` | Immutable constants |
-| **Functions** | Function Declaration | `function increment() { }` | Define component methods |
-| | Function Calls | `increment()` | Call functions with arguments |
-| | Return Statements | `return value;` | Return values from functions |
-| **Control Flow** | If Statements | `if (condition) { }` | Conditional execution |
-| | Else-If | `else if (condition) { }` | Multiple conditions |
-| | Else | `else { }` | Default branch |
-| | Conditional Rendering | `@if (showDetails) { }` | Show/hide elements based on state |
-| **Expressions** | Binary Operators | `a + b`, `x == y` | Math and comparison operators |
-| | Logical Operators | `a && b`, `x \|\| y` | Boolean logic |
-| | Unary Operators | `!value`, `-number` | Negation and minus |
-| | Ternary Operator | `x ? y : z` | Conditional expressions |
-| | Assignment | `count = 5` | Variable assignment |
-| | Compound Assignment | `count += 1` | `+=`, `-=`, `*=`, `/=` |
-| | Member Access | `obj.property` | Access object properties |
-| **Elements** | HTML Elements | `div { }`, `button { }` | Create DOM elements |
-| | ID Selectors | `div#main { }` | Set element ID |
-| | Class Selectors | `div.container { }` | Set CSS classes |
-| | Nested Elements | `div { p { } }` | Element hierarchy |
-| **Properties** | Content | `content: "Hello";` | Set text content |
-| | String Interpolation | `content: "Count: " count;` | Mix strings and variables |
-| | JS Expressions | `content: { count + 1 };` | JavaScript expressions in properties |
-| | Event Handlers | `onClick: { increment() };` | Attach event listeners |
-| | Attributes | `type: "text";` | Set HTML attributes |
-| **Imports** | Named Imports | `@import { Counter } from "./Counter.tss";` | Import components |
-| | Multiple Imports | `@import { A, B } from "./file.tss";` | Import multiple items |
-| **Literals** | Strings | `"Hello World"` | String literals |
-| | Numbers | `42`, `3.14` | Integer and decimal numbers |
-| | Booleans | `true`, `false` | Boolean values |
-| | Null | `null` | Null value |
-| **Comments** | Line Comments | `// comment` | Single-line comments |
-| | Block Comments | `/* comment */` | Multi-line comments |
+## Table of Contents
 
+- [TSS Framework](#tss-framework)
+  - [Table of Contents](#table-of-contents)
+  - [Overview](#overview)
+  - [Language Features](#language-features)
+    - [Component System](#component-system)
+    - [State Management](#state-management)
+    - [Variables \& Functions](#variables--functions)
+    - [Control Flow](#control-flow)
+    - [Expressions](#expressions)
+    - [Elements \& Properties](#elements--properties)
+    - [Imports \& Literals](#imports--literals)
+  - [Quick Start](#quick-start)
+    - [Building the Framework](#building-the-framework)
+      - [1. Build the Compiler](#1-build-the-compiler)
+      - [2. Build the DOM Library](#2-build-the-dom-library)
+      - [3. Build the Vite Plugin](#3-build-the-vite-plugin)
+      - [4. Run the Demo App](#4-run-the-demo-app)
+      - [5. Optional: VS Code Syntax Highlighting](#5-optional-vs-code-syntax-highlighting)
+    - [Creating a TSS Application](#creating-a-tss-application)
+      - [1. Initialize Project](#1-initialize-project)
+      - [2. Configure Vite](#2-configure-vite)
+      - [3. Create Root Component](#3-create-root-component)
+      - [4. Import in Entry Point](#4-import-in-entry-point)
+      - [5. Run Development Server](#5-run-development-server)
+  - [Code Example](#code-example)
+  - [Compilation Output](#compilation-output)
+  - [EBNF Description](#ebnf-description)
 
-## Working with TSS
+---
 
-### VS Code Plugin
+## Overview
 
-To make working with TSS easier. I've included a small syntax highlighting VS Code plugin. It doesn't work perfectly, but it helps while developing a TSS app.
+TSS features:
 
-Please read the `README.md` in the `tss-vscode-plugin` package on how to install this plugin (if you're using vscode).
+- **CSS-like syntax** for defining component structure
+- **Reactive state management** with automatic re-rendering
+- **Component composition** for building complex UIs
+- **Vite integration** for fast development
 
-### Compiler
+---
 
-To get started you should first build the `TSS-Compiler`. Go to the directory and run the following commands to build the compiler:
+## Language Features
+
+### Component System
+| Feature | Syntax | Description |
+|---------|--------|-------------|
+| Component Declaration | `@component MyComponent { }` | Define reusable components |
+| Component Composition | `Counter { }` | Nest components |
+| Props Access | `props.text` | Access component properties |
+
+### State Management
+| Feature | Syntax | Description |
+|---------|--------|-------------|
+| State Variables | `state count = 0;` | Reactive state with auto re-rendering |
+| State Updates | `count = count + 1;` | Automatically calls `.set()` |
+| State Access | `count` | Automatically calls `.get()` |
+
+### Variables & Functions
+| Feature | Syntax | Description |
+|---------|--------|-------------|
+| Variables | `var name = "value";` | Mutable variables |
+| Constants | `const MAX = 10;` | Immutable values |
+| Functions | `function increment() { }` | Component methods |
+| Return Statements | `return value;` | Return values |
+
+### Control Flow
+| Feature | Syntax | Description |
+|---------|--------|-------------|
+| If Statements | `if (condition) { }` | Conditional execution |
+| Else-If | `else if (condition) { }` | Multiple conditions |
+| Else | `else { }` | Default branch |
+| Conditional Rendering | `@if (show) { div { } }` | Show/hide elements |
+
+### Expressions
+| Feature | Syntax | Description |
+|---------|--------|-------------|
+| Binary Operators | `a + b`, `x == y` | Math and comparison |
+| Logical Operators | `a && b`, `x \|\| y` | Boolean logic |
+| Unary Operators | `!value`, `-number` | Negation |
+| Ternary Operator | `x ? y : z` | Conditional expression |
+| Assignment | `count = 5` | Variable assignment |
+| Compound Assignment | `count += 1` | `+=`, `-=`, `*=`, `/=` |
+
+### Elements & Properties
+| Feature | Syntax | Description |
+|---------|--------|-------------|
+| HTML Elements | `div { }`, `button { }` | Create DOM elements |
+| ID Selectors | `div#main { }` | Set element ID |
+| Class Selectors | `div.container.card { }` | Set CSS classes |
+| Nested Elements | `div { p { } }` | Element hierarchy |
+| Content | `content: "Hello";` | Set text content |
+| String Interpolation | `content: "Count: " count;` | Mix strings and variables |
+| JS Expressions | `content: { count + 1 };` | JavaScript in properties |
+| Event Handlers | `onClick: { increment() };` | Event listeners |
+| Attributes | `type: "text";` | HTML attributes |
+
+### Imports & Literals
+| Feature | Syntax | Description |
+|---------|--------|-------------|
+| Named Imports | `@import { Counter } from "./Counter.tss";` | Import components |
+| Multiple Imports | `@import { A, B } from "./file.tss";` | Import multiple |
+| Strings | `"Hello World"` | String literals |
+| Numbers | `42`, `3.14` | Numeric values |
+| Booleans | `true`, `false` | Boolean values |
+| Null | `null` | Null value |
+| Comments | `// line` or `/* block */` | Code comments |
+
+---
+
+## Quick Start
+
+### Building the Framework
+
+Follow these steps to build all required packages:
+
+#### 1. Build the Compiler
 
 ```bash
-npm i
+cd tss-compiler
+npm install
+npm run build
+npm test  # Optional: run tests
+```
+
+#### 2. Build the DOM Library
+
+```bash
+cd tss-dom
+npm install
 npm run build
 ```
 
-If you wish to run tests simply run:
+#### 3. Build the Vite Plugin
 
 ```bash
-npm run test
-```
-
-### DOM
-
-TSS heavily relies on the `TSS-DOM` package for rendering and state management. Build this package with the following commands:
-
-```bash
-npm i
+cd tss-vite-plugin
+npm install
 npm run build
 ```
 
-If you're starting a new TSS app, **remember to always have a dependency on this package.** E.g:
+#### 4. Run the Demo App
+
+```bash
+cd tss-demo-app
+npm install
+npm run dev
+```
+
+#### 5. Optional: VS Code Syntax Highlighting
+
+For a better development experience, install the VS Code extension:
+
+```bash
+cd tss-vscode-plugin
+```
+
+See the plugin's README for installation instructions.
+
+---
+
+### Creating a TSS Application
+
+#### 1. Initialize Project
+
+Create a new Vite project and add dependencies:
 
 ```json
-"dependencies": {
-    "tss-dom": "file:../tss-dom"
-},
+{
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  },
+  "dependencies": {
+    "tss-dom": "file:../tss-dom",
+    "tss-vite-plugin": "file:../tss-vite-plugin"
+  }
+}
 ```
 
-### Vite Plugin
+#### 2. Configure Vite
 
-Go to the vite plugin directory and execute the following commands:
+in `vite.config.js`:
+
+```js
+import tssPlugin from 'tss-vite-plugin';
+
+export default {
+    plugins: [
+        tssPlugin()
+    ]
+}
+```
+
+#### 3. Create Root Component
+
+Create `src/components/Root.tss`:
+
+```tss
+@component Root {
+    div {
+        h1 {
+            content: "Hello, TSS!";
+        }
+    }
+}
+```
+
+#### 4. Import in Entry Point
+
+In `src/index.ts`:
+
+```ts
+import './components/Root.tss';
+```
+
+#### 5. Run Development Server
 
 ```bash
-npm i
-npm run build
+npm run dev
 ```
 
-### Finally, your or my webapp
+The `Root` component automatically mounts to `#root` in your HTML.
 
-Fortnithg
+---
 
 ## Code Example
 
-It's quite hard to highlight every single feature in one component, but I did my best to cover as many as possible.
+It's quite hard to highlight every single feature in one component, but I did my best to cover as many as possible. Please look at the demo app to get a better picture of everything that is possible.
 
 ```
 // Imports
@@ -231,6 +362,8 @@ It's quite hard to highlight every single feature in one component, but I did my
     }
 }
 ```
+
+---
 
 ## Compilation Output
 
@@ -398,7 +531,11 @@ import { TSSDOM } from 'tss-dom';
 TSSDOM.registerRoot(RootComponent);
 ```
 
+---
+
 ## EBNF Description
+
+TSS is built with ANTLR 4.13. Here's the complete grammar:
 
 ```antlrv4-tool
 grammar TSS;
@@ -581,7 +718,8 @@ argumentList
     ;
 
 primaryExpression
-    : ID
+    : PROPS
+    | ID
     | literal
     | '(' expression ')'
     ;
@@ -605,11 +743,12 @@ COMPONENT   : '@component';
 IF          : '@if';
 SCRIPT      : 'script';
 CONST       : 'const';
-LET         : 'var';
+VAR         : 'var';
 STATE       : 'state';
 FUNCTION    : 'function';
 RETURN      : 'return';
 ELSE        : 'else';
+PROPS       : 'props';
 NULL        : 'null';
 
 // Literals
