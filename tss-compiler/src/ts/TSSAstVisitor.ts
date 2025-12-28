@@ -1,10 +1,10 @@
-import { AdditiveExpressionContext, AssignmentExpressionContext, ComponentContext, ConditionalElementContext, ContentExpressionContext, ElementContext, EqualityExpressionContext, ExpressionContext, ExpressionStatementContext, FunctionDeclarationContext, IfStatementContext, ImportStatementContext, JsExpressionContext, LiteralContext, LogicalAndExpressionContext, LogicalOrExpressionContext, MultiplicativeExpressionContext, PostfixExpressionContext, PrimaryExpressionContext, ProgramContext, PropertyContext, PropertyValueContext, RegularElementContext, RelationalExpressionContext, ReturnStatementContext, ScriptBlockContext, SelectorContext, StatementContext, UnaryExpressionContext, VariableDeclarationContext } from "./generated/TSSParser.js";
+import { AdditiveExpressionContext, AssignmentExpressionContext, ComponentContext, ConditionalElementContext, ConditionalExpressionContext, ContentExpressionContext, ElementContext, EqualityExpressionContext, ExpressionContext, ExpressionStatementContext, FunctionDeclarationContext, IfStatementContext, ImportStatementContext, JsExpressionContext, LiteralContext, LogicalAndExpressionContext, LogicalOrExpressionContext, MultiplicativeExpressionContext, PostfixExpressionContext, PrimaryExpressionContext, ProgramContext, PropertyContext, PropertyValueContext, RegularElementContext, RelationalExpressionContext, ReturnStatementContext, ScriptBlockContext, SelectorContext, StatementContext, UnaryExpressionContext, VariableDeclarationContext } from "./generated/TSSParser.js";
 import TSSVisitor from "./generated/TSSVisitor.js";
 import { ASTNode } from "./nodes/ASTNode.js";
 import { ConditionalElementNode, ElementNode, RegularElementNode } from "./nodes/elements/ElementNode.js";
 import { ContentExpressionNode, JsExpressionNode, PropertyNode, PropertyValueNode } from "./nodes/elements/PropertyNode.js";
 import { SelectorNode } from "./nodes/elements/SelectorNode.js";
-import { AssignmentExpressionNode, BinaryExpressionNode, CallExpressionNode, ExpressionNode, IdentifierNode, MemberExpressionNode, UnaryExpressionNode } from "./nodes/ExpressionNode.js";
+import { AssignmentExpressionNode, BinaryExpressionNode, CallExpressionNode, ConditionalExpressionNode, ExpressionNode, IdentifierNode, MemberExpressionNode, UnaryExpressionNode } from "./nodes/ExpressionNode.js";
 import { BooleanLiteralNode, LiteralNode, NullLiteralNode, NumberLiteralNode, StringLiteralNode } from "./nodes/LiteralNode.js";
 import { ComponentNode } from "./nodes/program/ComponentNode.js";
 import { DefaultImportNode, ImportStatementNode, NamedImportNode } from "./nodes/program/ImportStatementNode.js";
@@ -347,6 +347,25 @@ export default class TSSAstVisitor extends TSSVisitor<ASTNode> {
         }
         
         return left;
+    }
+
+    visitConditionalExpression = (ctx: ConditionalExpressionContext): ExpressionNode => {
+        const logicalOrExpr = this.visitLogicalOrExpression(ctx.logicalOrExpression()) as ExpressionNode;
+
+        // Check for ternary operator
+        if (ctx.expression() && ctx.conditionalExpression()) {
+            const thenExpr = this.visitExpression(ctx.expression()) as ExpressionNode;
+            const elseExpr = this.visitConditionalExpression(ctx.conditionalExpression()) as ExpressionNode;
+
+            return {
+                type: 'ConditionalExpression',
+                condition: logicalOrExpr,
+                thenExpression: thenExpr,
+                elseExpression: elseExpr
+            } as ConditionalExpressionNode;
+        }
+
+        return logicalOrExpr;
     }
 
     visitLogicalOrExpression = (ctx: LogicalOrExpressionContext): ExpressionNode => {

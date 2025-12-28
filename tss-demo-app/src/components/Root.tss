@@ -1,50 +1,125 @@
-@import { CounterComponent } from "./Counter.tss";
+@import { Counter } from "./Counter.tss";
+@import { FeatureShowcase } from "./FeatureShowcase.tss";
+@import { TodoItem } from "./TodoItem.tss";
 
 @component Root {
     script {
-        var appName = "TSS Demo Application";
-        state currentView = "counter";
+        var appName = "TSS Framework Demo";
+        var version = "1.0.0";
+        state currentView = "showcase";
+        state todoCount = 3;
         
         function switchView(view) {
             currentView = view;
         }
+        
+        function getViewTitle() {
+            if (currentView == "showcase") {
+                return "Feature Showcase";
+            }
+            if (currentView == "counter") {
+                return "Counter Demo";
+            }
+            if (currentView == "todos") {
+                return "Todo List Demo";
+            }
+            return "Unknown View";
+        }
     }
 
-    div.app-container {
+    div#app.app-container {
         header.app-header {
-            h1 {
-                content: appName "!";
+            div.header-content {
+                h1.app-title {
+                    content: appName;
+                }
+                
+                p.version-badge {
+                    content: "v" version;
+                }
             }
             
             nav.app-nav {
-                button {
-                    onClick: { switchView("counter") };
-                    content: "Counter";
+                h3 {
+                    content: "Navigation";
                 }
-                button {
-                    onClick: { switchView("todo") };
-                    content: "Todo List";
+                
+                div.nav-buttons {
+                    button.nav-btn {
+                        onClick: { switchView("showcase") };
+                        content: "🎨 Showcase";
+                    }
+                    
+                    button.nav-btn {
+                        onClick: { switchView("counter") };
+                        content: "🔢 Counter";
+                    }
+                    
+                    button.nav-btn {
+                        onClick: { switchView("todos") };
+                        content: "✓ Todos";
+                    }
                 }
             }
         }
         
         main.app-main {
-            @if (currentView == "counter") {
-                Counter {
-
+            div.view-header {
+                h2.current-view {
+                    content: { getViewTitle() };
                 }
             }
             
-            @if (currentView == "todo") {
-                h2 {
-                    content: "Todo List View";
+            @if (currentView == "showcase") {
+                FeatureShowcase {}
+            }
+            
+            @if (currentView == "counter") {
+                section.counter-wrapper {
+                    p.intro {
+                        content: "Interactive counter component with state management";
+                    }
+                    
+                    Counter {}
+                    
+                    p.description {
+                        content: "This demonstrates reactive state updates and event handling";
+                    }
+                }
+            }
+            
+            @if (currentView == "todos") {
+                section.todo-wrapper {
+                    h3 {
+                        content: "Task List";
+                    }
+                    
+                    p.todo-count {
+                        content: "Total items: " todoCount;
+                    }
+                    
+                    div.todo-list {
+                        TodoItem {}
+                        TodoItem {}
+                        TodoItem {}
+                    }
                 }
             }
         }
         
         footer.app-footer {
-            p {
-                content: "Built with TSS";
+            div.footer-content {
+                p.footer-tagline {
+                    content: "Built with TSS - TypeScript Styled Syntax";
+                }
+                
+                p.footer-features {
+                    content: "Features: State Management • Conditional Rendering • Component Composition";
+                }
+                
+                p.footer-copyright {
+                    content: "© 2025 TSS Framework";
+                }
             }
         }
     }

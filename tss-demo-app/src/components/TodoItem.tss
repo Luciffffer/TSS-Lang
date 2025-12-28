@@ -1,0 +1,34 @@
+@component TodoItem {
+    script {
+        state completed = false;
+        
+        if (!text) {
+            var text = "Empty todo";
+        }
+        
+        function toggleComplete() {
+            completed = !completed;
+        }
+    }
+
+    div.todo-item {
+        div.todo-content {
+            @if (completed == true) {
+                p.completed {
+                    content: "✓ " text;
+                }
+            }
+            
+            @if (completed == false) {
+                p.incomplete {
+                    content: "○ " text;
+                }
+            }
+        }
+        
+        button.toggle-btn {
+            onClick: { toggleComplete() };
+            content: "Toggle";
+        }
+    }
+}

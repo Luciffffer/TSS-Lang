@@ -1,0 +1,179 @@
+@component FeatureShowcase {
+    script {
+        state counter = 0;
+        state showDetails = false;
+        var title = "TSS Feature Showcase";
+        const maxCount = 10;
+        
+        function increment() {
+            counter = counter + 1;
+        }
+        
+        function decrement() {
+            if (counter > 0) {
+                counter = counter - 1;
+            }
+        }
+        
+        function reset() {
+            counter = 0;
+        }
+        
+        function toggleDetails() {
+            showDetails = !showDetails;
+        }
+        
+        function getMessage() {
+            if (counter >= maxCount) {
+                return "Maximum reached!";
+            }
+            if (counter <= 0) {
+                return "Minimum reached!";
+            }
+            return "Keep going!";
+        }
+    }
+
+    div#showcase.feature-container {
+        header.showcase-header {
+            h1.main-title {
+                content: title;
+            }
+            
+            p.subtitle {
+                content: "Demonstrating TSS language features";
+            }
+        }
+        
+        section.counter-section {
+            h2 {
+                content: "State Management Demo";
+            }
+            
+            div.counter-display {
+                p.counter-value {
+                    content: "Current Count: " counter;
+                }
+                
+                p.counter-message {
+                    content: { getMessage() };
+                }
+            }
+            
+            div.button-group {
+                button.btn-primary {
+                    onClick: { increment() };
+                    content: "Increment";
+                }
+                
+                button.btn-secondary {
+                    onClick: { decrement() };
+                    content: "Decrement";
+                }
+                
+                button.btn-danger {
+                    onClick: { reset() };
+                    content: "Reset";
+                }
+            }
+            
+            @if (counter >= 5) {
+                div.achievement {
+                    p.achievement-text {
+                        content: "🎉 You've reached 5 clicks!";
+                    }
+                }
+            }
+            
+            @if (counter >= maxCount) {
+                div.warning {
+                    p.warning-text {
+                        content: "⚠️ Maximum count reached!";
+                    }
+                }
+            }
+        }
+        
+        section.toggle-section {
+            h2 {
+                content: "Conditional Rendering Demo";
+            }
+            
+            button.toggle-btn {
+                onClick: { toggleDetails() };
+                content: "Toggle Details";
+            }
+            
+            @if (showDetails == true) {
+                div.details-panel {
+                    h3 {
+                        content: "Additional Information";
+                    }
+                    
+                    p {
+                        content: "This panel is conditionally rendered based on state!";
+                    }
+                    
+                    ul.feature-list {
+                        li {
+                            content: "State variables with reactive updates";
+                        }
+                        li {
+                            content: "Event handlers and function calls";
+                        }
+                        li {
+                            content: "Conditional element rendering";
+                        }
+                        li {
+                            content: "CSS-like selectors with IDs and classes";
+                        }
+                    }
+                }
+            }
+            
+            @if (showDetails == false) {
+                p.hidden-message {
+                    content: "Click the button to reveal details";
+                }
+            }
+        }
+        
+        section.selector-demo {
+            h2 {
+                content: "Selector Types Demo";
+            }
+            
+            div#unique-element {
+                content: "Element with ID selector (#unique-element)";
+            }
+            
+            p.class-demo.highlight {
+                content: "Element with multiple classes";
+            }
+            
+            article.nested-example {
+                h3 {
+                    content: "Nested Elements";
+                }
+                
+                div.nested-level-1 {
+                    div.nested-level-2 {
+                        p {
+                            content: "Deeply nested content";
+                        }
+                    }
+                }
+            }
+        }
+        
+        footer.showcase-footer {
+            p.footer-text {
+                content: "Built with TSS - A TypeScript-Style Syntax";
+            }
+            
+            p.counter-summary {
+                content: "Total clicks: " counter;
+            }
+        }
+    }
+}

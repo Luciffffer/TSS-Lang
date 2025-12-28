@@ -105,8 +105,7 @@ export default class TSGenerator {
 
         importStatements.forEach(imp => {
             if (imp.type === 'NamedImport') {
-                const specifiers = imp.specifiers.map(s => `${s} as ${s}Component`).join(', ');
-                imports += `import { ${specifiers} } from '${imp.source}';\n`;
+                imports += `import { ${imp.specifiers.map(s => `${s}Component`).join(', ')} } from '${imp.source}';\n`;
             } else {
                 imports += `import ${imp.specifier} from '${imp.source}';\n`;
             }
