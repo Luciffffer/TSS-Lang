@@ -1,0 +1,24 @@
+@import { TodoItem } from "./TodoItem.tss";
+
+@component TodoView {
+    script {
+        // TODO: fix props
+        var todoCount = 69;
+    }
+
+    section.todo-wrapper {
+        h3 {
+            content: "Task List";
+        }
+        
+        p.todo-count {
+            content: "Total items: " todoCount;
+        }
+        
+        div.todo-list {
+            TodoItem {}
+            TodoItem {}
+            TodoItem {}
+        }
+    }
+}

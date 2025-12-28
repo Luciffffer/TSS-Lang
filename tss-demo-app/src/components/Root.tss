@@ -1,6 +1,6 @@
 @import { Counter } from "./Counter.tss";
 @import { FeatureShowcase } from "./FeatureShowcase.tss";
-@import { TodoItem } from "./TodoItem.tss";
+@import { TodoView } from "./TodoView.tss";
 
 @component Root {
     script {
@@ -89,20 +89,8 @@
             }
             
             @if (currentView == "todos") {
-                section.todo-wrapper {
-                    h3 {
-                        content: "Task List";
-                    }
-                    
-                    p.todo-count {
-                        content: "Total items: " todoCount;
-                    }
-                    
-                    div.todo-list {
-                        TodoItem {}
-                        TodoItem {}
-                        TodoItem {}
-                    }
+                TodoView {
+                    todoCount: todoCount;
                 }
             }
         }

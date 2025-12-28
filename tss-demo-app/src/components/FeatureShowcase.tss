@@ -6,7 +6,9 @@
         const maxCount = 10;
         
         function increment() {
-            counter = counter + 1;
+            if (counter < maxCount) {
+                counter = counter + 1;
+            }
         }
         
         function decrement() {
