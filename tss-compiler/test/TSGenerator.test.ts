@@ -791,9 +791,8 @@ describe('TSGenerator', () => {
                 }]
             };
 
-            const output = generator.generate(ast);
-            // Should generate a comment for unsupported statement types
-            expect(output).toContain('// TODO: Unsupported statement type');
+            // Should throw "Unsupported statement type."
+            expect(() => generator.generate(ast)).toThrow('Unsupported statement type.');
         });
 
         test('should handle malformed element selectors', () => {
