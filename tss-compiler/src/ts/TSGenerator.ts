@@ -532,6 +532,7 @@ export default class TSGenerator {
             
             case 'UnaryExpression':
                 const operand = this.generateExpression(expr.operand, stateVars);
+                // For readability
                 const space = (expr.operator === '-' || expr.operator === '+') ? ' ' : '';
                 return `${expr.operator}${space}${operand}`;
             
