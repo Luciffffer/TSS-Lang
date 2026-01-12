@@ -89,7 +89,6 @@ export default function tssPlugin(options: TSSPluginOptions = {}): Plugin {
                     console.log(`[tss]   - Imports: ${ast.importStatements.length}`);
                     console.log(`[tss]   - Components: ${ast.components.length}`);
                 } catch (error) {
-                    // Better error formatting
                     let errorMessage = 'Unknown parsing error';
                     let errorStack = undefined;
                     
