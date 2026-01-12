@@ -99,41 +99,75 @@
       "end": "(?=\\})",
       "name": "meta.embedded.block.typescript.tss",
       "patterns": [
+        { "include": "#comments" },
         { "include": "#script-function-block" },
         { "include": "#script-if-block" },
         { "include": "#script-keywords" },
         { "include": "#script-functions" },
         { "include": "#script-expressions" },
         { "include": "#strings" },
-        { "include": "#numbers" },
-        { "include": "#comments" }
+        { "include": "#numbers" }
       ]
     },
 
     "script-function-block": {
-      "begin": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)\\s*\\([^)]*\\)\\s*\\{",
+      "begin": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)\\s*\\(",
       "beginCaptures": {
         "1": { "name": "storage.type.function.tss" },
         "2": { "name": "entity.name.function.tss" }
       },
       "end": "\\}",
       "patterns": [
-        { "include": "#script-if-block" },
-        { "include": "#script-keywords" },
-        { "include": "#script-expressions" },
-        { "include": "#strings" },
-        { "include": "#numbers" },
-        { "include": "#comments" }
+        {
+          "begin": "(?<=\\()(?!\\))",
+          "end": "(?=\\))",
+          "patterns": [
+            {
+              "match": "\\b[a-zA-Z_][a-zA-Z0-9_-]*\\b",
+              "name": "variable.parameter.tss"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.parameter.tss"
+            }
+          ]
+        },
+        {
+          "match": "\\)",
+          "end": "(?=\\{)"
+        },
+        {
+          "begin": "\\{",
+          "end": "(?=\\})",
+          "patterns": [
+            { "include": "#comments" },
+            { "include": "#script-if-block" },
+            { "include": "#script-keywords" },
+            { "include": "#script-expressions" },
+            { "include": "#strings" },
+            { "include": "#numbers" }
+          ]
+        }
       ]
     },
 
     "script-if-block": {
-      "begin": "\\b(if|else)\\s*(\\([^)]*\\))?\\s*\\{",
+      "begin": "\\b(if|else)\\s*(?=\\(|\\{)",
       "beginCaptures": {
         "1": { "name": "keyword.control.tss" }
       },
       "end": "\\}",
       "patterns": [
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [
+            { "include": "#script-expressions" },
+            { "include": "#strings" },
+            { "include": "#numbers" },
+            { "include": "#comments" }
+          ]
+        },
         { "include": "#script-if-block" },
         { "include": "#script-keywords" },
         { "include": "#script-expressions" },
@@ -175,6 +209,10 @@
           "name": "entity.name.function.tss"
         },
         {
+          "match": "\\b(true|false|null|undefined)\\b",
+          "name": "constant.language.tss"
+        },
+        {
           "match": "[+\\-*/%=<>!&|?:]",
           "name": "keyword.operator.tss"
         },
@@ -188,7 +226,7 @@
         }
       ]
     },
-
+    
     "element": {
       "patterns": [
         { "include": "#conditional-element" },
@@ -203,20 +241,39 @@
       },
       "end": "\\}",
       "patterns": [
-        { "include": "#script-expressions" },
-        { "include": "#element" },
-        { "include": "#comments" }
+        {
+          "begin": "(?<=\\()(?!\\))",
+          "end": "(?=\\))",
+          "patterns": [
+            { "include": "#script-expressions" },
+            { "include": "#strings" },
+            { "include": "#numbers" },
+            { "include": "#comments" }
+          ]
+        },
+        {
+          "match": "\\)\\s*\\{"
+        },
+        { "include": "#comments" },
+        { "include": "#element" }
       ]
     },
 
     "regular-element": {
       "patterns": [
         {
-          "begin": "\\b([A-Z][a-zA-Z0-9_-]*)(#[a-zA-Z_][a-zA-Z0-9_-]*)?(\\.[a-zA-Z_][a-zA-Z0-9_-]*)*(\\s*\\{)",
+          "begin": "\\b([A-Z][a-zA-Z0-9_-]*)(#[a-zA-Z_][a-zA-Z0-9_-]*)?((?:\\.[a-zA-Z_][a-zA-Z0-9_-]*)*)\\s*\\{",
           "beginCaptures": {
             "1": { "name": "entity.name.type.class.tss" },
             "2": { "name": "entity.other.attribute-name.id.css" },
-            "3": { "name": "entity.other.attribute-name.class.css" }
+            "3": { 
+              "patterns": [
+                {
+                  "match": "\\.[a-zA-Z_][a-zA-Z0-9_-]*",
+                  "name": "entity.other.attribute-name.class.css"
+                }
+              ]
+            }
           },
           "end": "\\}",
           "patterns": [
@@ -226,11 +283,18 @@
           ]
         },
         {
-          "begin": "\\b([a-z][a-zA-Z0-9_-]*)(#[a-zA-Z_][a-zA-Z0-9_-]*)?(\\.[a-zA-Z_][a-zA-Z0-9_-]*)*(\\s*\\{)",
+          "begin": "\\b([a-z][a-zA-Z0-9_-]*)(#[a-zA-Z_][a-zA-Z0-9_-]*)?((?:\\.[a-zA-Z_][a-zA-Z0-9_-]*)*)\\s*\\{",
           "beginCaptures": {
             "1": { "name": "entity.name.tag.tss" },
             "2": { "name": "entity.other.attribute-name.id.css" },
-            "3": { "name": "entity.other.attribute-name.class.css" }
+            "3": { 
+              "patterns": [
+                {
+                  "match": "\\.[a-zA-Z_][a-zA-Z0-9_-]*",
+                  "name": "entity.other.attribute-name.class.css"
+                }
+              ]
+            }
           },
           "end": "\\}",
           "patterns": [
