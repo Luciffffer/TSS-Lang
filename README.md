@@ -1,9 +1,6 @@
 # TSS Framework
 
-- **Student**: Tim Noelmans
-- **Class**: IAO3
-
-A React-like frontend framework with CSS-inspired syntax.
+A simple React-like frontend framework with CSS-inspired syntax. Just for funsies.
 
 ---
 
